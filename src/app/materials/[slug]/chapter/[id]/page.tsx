@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import MaterialContent from '@/components/MaterialContent';
-import YouTubeEmbed from '@/components/YouTubeEmbed';
+import { buildRichChapterContent } from '@/lib/chapter-content';
 import { moduleContent, getLocalizedChapters } from '@/lib/mock-data-i18n';
 import { useLanguage } from '@/lib/LanguageContext';
 
@@ -229,12 +229,41 @@ function ChapterContent() {
                     </div>
                   </div>
                   
-                  <MaterialContent body={chapter.content_body} />
+                  <MaterialContent
+                    body={buildRichChapterContent(
+                      chapter.title,
+                      chapter.description,
+                      chapter.content_body,
+                      currentModule.title,
+                      lang
+                    )}
+                  />
                 </div>
 
-                {/* Video Player — real YouTube embed from chapter.video_url */}
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
-                  <YouTubeEmbed url={chapter.video_url} title={chapter.title} />
+                {/* Key Takeaways & Chapter Summary (Text-only per specification) */}
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-4">
+                  <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
+                    <FileText size={18} className="text-[#7a1c1c]" />
+                    <h3 className="font-serif font-bold text-gray-900 text-base">
+                      {lang === 'id' ? 'Ringkasan & Poin Kunci' : 'Key Takeaways & Chapter Summary'}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    {chapter.description}
+                  </p>
+                  <div className="bg-[#faf8f5] rounded-xl p-4 space-y-2">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#7a1c1c]">
+                      {lang === 'id' ? 'Poin Penting untuk Diingat' : 'Key Points to Remember'}
+                    </div>
+                    <ul className="space-y-1.5 text-sm text-gray-700">
+                      {learningObjectives.map((obj, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <CheckCircle2 size={15} className="text-[#7a1c1c] mt-0.5 shrink-0" />
+                          <span>{obj}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
 

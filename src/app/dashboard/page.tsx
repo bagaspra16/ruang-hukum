@@ -18,6 +18,10 @@ import {
   LogOut,
   Edit,
   Check,
+  Flame,
+  Sparkles,
+  Award,
+  Quote,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { useUser } from '@/lib/useUser';
@@ -342,6 +346,135 @@ export default function DashboardPage() {
             </div>
           </aside>
         </div>
+
+        {/* Gamification & Daily Motivation Section (Section L & M) */}
+        <section className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* Daily Learning Streak */}
+          <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                {lang === 'id' ? 'Streak Belajar Harian' : 'Daily Learning Streak'}
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <Flame size={20} />
+              </div>
+            </div>
+            <div className="text-3xl font-serif font-bold text-gray-900">
+              3 {lang === 'id' ? 'Hari' : 'Days'}
+            </div>
+            <p className="text-xs text-gray-500">
+              {lang === 'id'
+                ? 'Selesaikan 1 subtopik atau kuis hari ini (WIB) untuk menjaga streak.'
+                : 'Complete 1 subtopic or quiz today (WIB) to keep your streak.'}
+            </p>
+          </div>
+
+          {/* Daily Learning Goal */}
+          <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                {lang === 'id' ? 'Target Harian' : 'Daily Learning Goal'}
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-[#7a1c1c]/10 text-[#7a1c1c] flex items-center justify-center">
+                <Target size={18} />
+              </div>
+            </div>
+            <div className="text-sm font-semibold text-gray-900">
+              {lang === 'id' ? '1 Subtopik atau 1 Kuis Bab' : '1 Subtopic or 1 Chapter Quiz'}
+            </div>
+            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div className="h-full w-1/2 bg-[#7a1c1c] rounded-full" />
+            </div>
+            <p className="text-xs text-gray-500">50% {lang === 'id' ? 'tercapai hari ini' : 'completed today'}</p>
+          </div>
+
+          {/* Daily Legal Focus */}
+          <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                {lang === 'id' ? 'Fokus Hukum Harian' : 'Daily Legal Focus'}
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <Sparkles size={18} />
+              </div>
+            </div>
+            <div className="text-sm font-serif font-bold text-gray-900">
+              {lang === 'id' ? 'Asas Legalitas (Pasal 1 KUHP)' : 'Principle of Legality'}
+            </div>
+            <Link
+              href="/materials"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7a1c1c] hover:underline"
+            >
+              <span>{lang === 'id' ? 'Mulai Belajar' : 'Start Learning'}</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          {/* Daily Motivational Quote */}
+          <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                {lang === 'id' ? 'Kutipan Hari Ini' : 'Daily Quote'}
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-[#d4af37]/15 text-[#9a7b1c] flex items-center justify-center">
+                <Quote size={18} />
+              </div>
+            </div>
+            <p className="text-xs italic text-gray-700 leading-relaxed">
+              &ldquo;{lang === 'id'
+                ? 'Hukum adalah seni tentang kebaikan dan keadilan.'
+                : 'Law is the art of the good and the equitable.'}&rdquo;
+            </p>
+            <div className="text-[11px] font-semibold text-gray-500">— Ulpian</div>
+          </div>
+        </section>
+
+        {/* Try Out & LexAI Quick Shortcuts */}
+        <section className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Link
+            href="/tryout"
+            className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs hover:border-[#7a1c1c]/40 transition-all flex items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[#7a1c1c]/10 text-[#7a1c1c] flex items-center justify-center shrink-0">
+                <Award size={22} />
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-gray-900 text-sm">
+                  {lang === 'id' ? 'Try Out & Panduan Persiapan' : 'Try Out & Preparation Guide'}
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {lang === 'id'
+                    ? 'Uji pemahaman lintas bab melalui Try Out 01 & 02'
+                    : 'Test cross-chapter mastery with Try Out 01 & 02'}
+                </p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-gray-400 shrink-0" />
+          </Link>
+
+          <Link
+            href="/lex-ai"
+            className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs hover:border-[#7a1c1c]/40 transition-all flex items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[#d4af37]/15 text-[#9a7b1c] flex items-center justify-center shrink-0">
+                <Scale size={22} />
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-gray-900 text-sm">
+                  {lang === 'id' ? 'Asisten Hukum LexAI' : 'LexAI Legal Assistant'}
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {lang === 'id'
+                    ? 'Tanyakan konsep hukum, riset regulasi, atau analisis kasus'
+                    : 'Ask legal concepts, research regulations, or analyze cases'}
+                </p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-gray-400 shrink-0" />
+          </Link>
+        </section>
       </main>
     </div>
   );

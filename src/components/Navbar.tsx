@@ -17,6 +17,10 @@ import {
   X,
   Menu,
   Languages,
+  Bell,
+  Search,
+  Award,
+  Info,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Lang } from '@/lib/translations';
@@ -31,6 +35,9 @@ export default function Navbar() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -48,8 +55,10 @@ export default function Navbar() {
     { label: t.nav.home, href: '/dashboard', icon: Home },
     { label: t.nav.materials, href: '/materials', icon: BookOpen },
     { label: t.nav.quiz, href: '/quiz', icon: HelpCircle },
+    { label: 'Try Out', href: '/tryout', icon: Award },
     { label: t.nav.expertContent, href: '/lex-ai', icon: Scale },
     { label: t.nav.progress, href: '/progress', icon: BarChart2 },
+    { label: lang === 'id' ? 'Tentang' : 'About', href: '/about', icon: Info },
   ];
 
   const allNavItems = pathname.startsWith('/subscription')
@@ -92,6 +101,56 @@ export default function Navbar() {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2">
+            {/* Search Button */}
+            <button
+              onClick={() => { setSearchOpen(!searchOpen); setNotifOpen(false); setLangOpen(false); setProfileOpen(false); }}
+              aria-label="Search"
+              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all"
+            >
+              <Search size={16} />
+            </button>
+
+            {/* Notifications */}
+            <div className="relative">
+              <button
+                onClick={() => { setNotifOpen(!notifOpen); setSearchOpen(false); setLangOpen(false); setProfileOpen(false); }}
+                aria-label="Notifications"
+                className="relative p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all"
+              >
+                <Bell size={16} />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#d4af37]" />
+              </button>
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 text-gray-800">
+                  <div className="px-4 py-2 border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500">
+                    {lang === 'id' ? 'Notifikasi' : 'Notifications'}
+                  </div>
+                  <div className="divide-y divide-gray-50 text-xs">
+                    <div className="px-4 py-3 hover:bg-gray-50">
+                      <p className="font-semibold text-gray-900">
+                        {lang === 'id' ? 'Pengingat Belajar Harian' : 'Daily Learning Reminder'}
+                      </p>
+                      <p className="text-gray-500 mt-0.5">
+                        {lang === 'id'
+                          ? 'Perjalanan belajar hukummu menanti. Lanjutkan progres hari ini!'
+                          : 'Your legal learning journey is waiting. Continue your progress today!'}
+                      </p>
+                    </div>
+                    <div className="px-4 py-3 hover:bg-gray-50">
+                      <p className="font-semibold text-gray-900">
+                        {lang === 'id' ? 'Try Out & Panduan Persiapan' : 'Try Out & Preparation Guide'}
+                      </p>
+                      <p className="text-gray-500 mt-0.5">
+                        {lang === 'id'
+                          ? 'Selesaikan Panduan Persiapan untuk membuka Try Out 01.'
+                          : 'Complete the Preparation Guide to unlock Try Out 01.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Language Switcher */}
             <div className="relative">
               <button
@@ -284,11 +343,38 @@ export default function Navbar() {
         )}
       </div>
 
+      {/* Search Panel */}
+      {searchOpen && (
+        <div className="bg-[#661616] border-t border-white/10 px-4 sm:px-6 lg:px-8 py-3">
+          <div className="max-w-[900px] mx-auto flex items-center gap-2">
+            <Search size={16} className="text-white/70 shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                lang === 'id'
+                  ? 'Cari kategori, bab, subtopik, atau terminologi hukum...'
+                  : 'Search categories, chapters, subtopics, or legal terminology...'
+              }
+              className="w-full bg-white/10 text-white placeholder-white/60 text-sm px-3 py-2 rounded-lg border border-white/15 focus:outline-none focus:border-[#d4af37]"
+            />
+            <Link
+              href={`/materials${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ''}`}
+              onClick={() => setSearchOpen(false)}
+              className="px-4 py-2 rounded-lg bg-[#d4af37] text-[#3a1212] text-xs font-bold hover:bg-[#e5c158] transition-colors shrink-0"
+            >
+              {lang === 'id' ? 'Cari' : 'Search'}
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Backdrop for dropdowns */}
-      {(profileOpen || langOpen) && (
+      {(profileOpen || langOpen || notifOpen) && (
         <div
           className="fixed inset-0 z-40"
-          onClick={() => { setProfileOpen(false); setLangOpen(false); }}
+          onClick={() => { setProfileOpen(false); setLangOpen(false); setNotifOpen(false); }}
         />
       )}
     </header>

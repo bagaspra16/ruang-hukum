@@ -13,7 +13,7 @@ import {
   Flame,
   CheckCircle2,
   ChevronRight,
-  Coins,
+  Flame,
   Crown,
   Scale,
   Shield,
@@ -458,7 +458,7 @@ export default function ProgressPage() {
                   {lang === 'id' ? 'Poin Saat Ini' : 'Current Points'}
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <Coins size={18} className="text-[#d4af37]" />
+                  <Flame size={18} className="text-[#d4af37]" />
                   <span className="text-lg font-serif font-bold text-gray-900">
                     {currentProgress.points.toLocaleString()}
                   </span>
