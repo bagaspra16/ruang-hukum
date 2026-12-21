@@ -174,39 +174,39 @@ export default function CertificatesPage() {
   }[lang];
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef] pb-16">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] pb-16">
       <Navbar />
 
-      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8 space-y-6">
         {/* Mobile Navigation Pills (< lg) */}
         <div className="lg:hidden flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           <Link
             href="/dashboard"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
           >
             Dashboard
           </Link>
           <Link
             href="/progress"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
           >
             {t.nav.progress}
           </Link>
           <Link
             href="/quiz"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
           >
             {t.nav.quiz}
           </Link>
           <Link
             href="/certificates"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#7a1c1c] text-white shadow-xs shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-[#7a1c1c] text-white  shrink-0"
           >
             {copy.tabCertificates}
           </Link>
           <Link
             href="/settings"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
           >
             {t.nav.accountSettings}
           </Link>
@@ -215,10 +215,10 @@ export default function CertificatesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Mini-Sidebar (cols 1-2) */}
           <aside className="lg:col-span-2 hidden lg:block space-y-2">
-            <div className="bg-white rounded-2xl border border-gray-100 p-2 shadow-xs space-y-1">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-2  space-y-1">
               <Link
                 href="/dashboard"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left hover:bg-gray-50 transition-colors group"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left hover:bg-gray-50 transition-colors group"
               >
                 <LayoutDashboard size={16} className="mt-0.5 text-gray-500 group-hover:text-[#7a1c1c] shrink-0" />
                 <div>
@@ -231,7 +231,7 @@ export default function CertificatesPage() {
 
               <Link
                 href="/progress"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left hover:bg-gray-50 transition-colors group"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left hover:bg-gray-50 transition-colors group"
               >
                 <Clock size={16} className="mt-0.5 text-gray-500 group-hover:text-[#7a1c1c] shrink-0" />
                 <div>
@@ -244,7 +244,7 @@ export default function CertificatesPage() {
 
               <Link
                 href="/quiz"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left hover:bg-gray-50 transition-colors group"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left hover:bg-gray-50 transition-colors group"
               >
                 <HelpCircle size={16} className="mt-0.5 text-gray-500 group-hover:text-[#7a1c1c] shrink-0" />
                 <div>
@@ -257,7 +257,7 @@ export default function CertificatesPage() {
 
               <Link
                 href="/certificates"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left bg-[#7a1c1c]/10 text-[#7a1c1c] transition-colors"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left bg-[#7a1c1c]/10 text-[#7a1c1c] transition-colors"
               >
                 <Award size={16} className="mt-0.5 text-[#7a1c1c] shrink-0" />
                 <div>
@@ -270,7 +270,7 @@ export default function CertificatesPage() {
 
               <Link
                 href="/settings"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left hover:bg-gray-50 transition-colors group"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left hover:bg-gray-50 transition-colors group"
               >
                 <Settings size={16} className="mt-0.5 text-gray-500 group-hover:text-[#7a1c1c] shrink-0" />
                 <div>
@@ -286,7 +286,7 @@ export default function CertificatesPage() {
           {/* Center Main Content (cols 3-8) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Header Banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#7a1c1c] via-[#8c2222] to-[#5a1414] text-white p-6 md:p-8 shadow-md">
+            <div className="relative overflow-hidden rounded-[2px] bg-[#2d0606] border border-white/10 text-white p-6 md:p-8 shadow-md">
               <div
                 className="absolute inset-0 opacity-20 bg-cover bg-right pointer-events-none"
                 style={{ backgroundImage: `url('/wallpapers/wallpaper-4.jpg')` }}
@@ -313,9 +313,9 @@ export default function CertificatesPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setActiveTab('certificates')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                className={`px-4 py-2 rounded-[2px] text-xs font-semibold transition-all ${
                   activeTab === 'certificates'
-                    ? 'bg-[#7a1c1c] text-white shadow-xs'
+                    ? 'bg-[#7a1c1c] text-white '
                     : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                 }`}
               >
@@ -323,9 +323,9 @@ export default function CertificatesPage() {
               </button>
               <button
                 onClick={() => setActiveTab('achievements')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                className={`px-4 py-2 rounded-[2px] text-xs font-semibold transition-all ${
                   activeTab === 'achievements'
-                    ? 'bg-[#7a1c1c] text-white shadow-xs'
+                    ? 'bg-[#7a1c1c] text-white '
                     : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                 }`}
               >
@@ -346,10 +346,10 @@ export default function CertificatesPage() {
                   {certificates.map((cert) => (
                     <div
                       key={cert.id}
-                      className="bg-white rounded-2xl border border-gray-200/80 p-3 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between space-y-3"
+                      className="bg-white rounded-[2px] border border-[#dfd5c6] p-3  hover:shadow-md transition-shadow flex flex-col justify-between space-y-3"
                     >
                       {/* Realistic Certificate Frame */}
-                      <div className="bg-[#fefdfb] border-2 border-[#d4af37]/60 rounded-xl p-3.5 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[220px]">
+                      <div className="bg-[#fefdfb] border-2 border-[#d4af37]/60 rounded-[2px] p-3.5 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[220px]">
                         {/* Corner Accents */}
                         <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[#d4af37]" />
                         <div className="absolute top-1 right-1 w-3 h-3 border-t-2 border-r-2 border-[#d4af37]" />
@@ -382,7 +382,7 @@ export default function CertificatesPage() {
                         <div className="flex items-center justify-between pt-1 border-t border-amber-100/80 text-[8px] text-gray-400">
                           <span>{cert.completedDate}</span>
                           {/* Gold Seal Medallion */}
-                          <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 border border-yellow-600 shadow-xs flex items-center justify-center text-[7px] font-bold text-amber-950">
+                          <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 border border-yellow-600  flex items-center justify-center text-[7px] font-bold text-amber-950">
                             ★
                           </div>
                           <span className="font-serif italic text-gray-600">Ruang Hukum</span>
@@ -401,7 +401,7 @@ export default function CertificatesPage() {
                         <button
                           onClick={() => handleDownload(cert.id)}
                           disabled={downloadingId === cert.id}
-                          className="w-full py-2 px-3 border border-[#7a1c1c] text-[#7a1c1c] hover:bg-[#7a1c1c] hover:text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                          className="w-full py-2 px-3 border border-[#7a1c1c] text-[#7a1c1c] hover:bg-[#7a1c1c] hover:text-white rounded-[2px] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Download size={13} />
                           {downloadingId === cert.id ? copy.downloading : copy.downloadBtn}
@@ -412,9 +412,9 @@ export default function CertificatesPage() {
                 </div>
 
                 {/* Keep Learning CTA Banner */}
-                <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
+                <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#d4af37] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-[2px] bg-amber-50 text-[#d4af37] flex items-center justify-center shrink-0">
                       <Trophy size={20} />
                     </div>
                     <div>
@@ -429,7 +429,7 @@ export default function CertificatesPage() {
 
                   <Link
                     href="/materials"
-                    className="px-4 py-2 bg-[#7a1c1c] hover:bg-[#661616] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
+                    className="px-4 py-2 bg-[#7a1c1c] hover:bg-[#661616] text-white rounded-[2px] text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
                   >
                     {copy.exploreMaterials} <ArrowRight size={13} />
                   </Link>
@@ -437,7 +437,7 @@ export default function CertificatesPage() {
               </div>
             ) : (
               /* Achievements Tab */
-              <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs space-y-4">
+              <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6  space-y-4">
                 <h2 className="font-serif font-bold text-gray-900 text-base">{copy.unlockedBadges}</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {achievements.map((ach, idx) => {
@@ -446,10 +446,10 @@ export default function CertificatesPage() {
                     return (
                       <div
                         key={ach.id}
-                        className="p-4 rounded-xl border border-gray-100 bg-gray-50/50 flex flex-col items-center text-center space-y-2 hover:bg-white hover:shadow-xs transition-all"
+                        className="p-4 rounded-[2px] border border-[#dfd5c6] bg-gray-50/50 flex flex-col items-center text-center space-y-2 hover:bg-white hover: transition-all"
                       >
                         <div
-                          className={`w-12 h-12 rounded-2xl ${bg} text-white flex items-center justify-center shadow-xs`}
+                          className={`w-12 h-12 rounded-[2px] ${bg} text-white flex items-center justify-center `}
                         >
                           <Icon size={22} />
                         </div>
@@ -473,7 +473,7 @@ export default function CertificatesPage() {
           {/* Right Column Stats (cols 9-12) */}
           <div className="lg:col-span-3 space-y-6">
             {/* My Achievements Grid Widget */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif font-bold text-gray-900 text-xs">{copy.myAchievements}</h3>
                 <span className="text-[10px] text-[#7a1c1c] font-semibold">{copy.viewAll}</span>
@@ -486,11 +486,11 @@ export default function CertificatesPage() {
                   return (
                     <div
                       key={ach.id}
-                      className="flex flex-col items-center text-center p-2 rounded-xl bg-gray-50 hover:bg-amber-50/60 transition-colors group"
+                      className="flex flex-col items-center text-center p-2 rounded-[2px] bg-gray-50 hover:bg-amber-50/60 transition-colors group"
                       title={`${ach.name} - ${ach.date}`}
                     >
                       <div
-                        className={`w-9 h-9 rounded-xl ${bg} text-white flex items-center justify-center shadow-xs mb-1`}
+                        className={`w-9 h-9 rounded-[2px] ${bg} text-white flex items-center justify-center  mb-1`}
                       >
                         <Icon size={16} />
                       </div>
@@ -505,7 +505,7 @@ export default function CertificatesPage() {
             </div>
 
             {/* Completed Materials Checklist */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-3.5">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  space-y-3.5">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif font-bold text-gray-900 text-xs">{copy.completedMaterials}</h3>
                 <Link
@@ -521,7 +521,7 @@ export default function CertificatesPage() {
                   <Link
                     key={mat.id}
                     href={`/materials/${mat.slug}`}
-                    className="flex items-center justify-between p-2 rounded-xl hover:bg-gray-50 transition-colors group"
+                    className="flex items-center justify-between p-2 rounded-[2px] hover:bg-gray-50 transition-colors group"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <CheckCircle2 size={14} className="text-[#7a1c1c] shrink-0" />
@@ -539,7 +539,7 @@ export default function CertificatesPage() {
             </div>
 
             {/* Ruang Hukum Quote */}
-            <div className="bg-[#fcf8f2] rounded-2xl border border-[#eedec7] p-5 text-center space-y-2">
+            <div className="bg-[#fcf8f2] rounded-[2px] border border-[#eedec7] p-5 text-center space-y-2">
               <div className="w-8 h-8 rounded-full bg-[#7a1c1c]/10 text-[#7a1c1c] flex items-center justify-center mx-auto">
                 <Scale size={16} />
               </div>

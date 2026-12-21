@@ -1,39 +1,28 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { Suspense, useState, useRef, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { LEX_SAMPLE_QUESTIONS } from '@/lib/lex-examples';
+import { LexSaveQueue } from '@/lib/lex-save-queue';
+import { readLexStream } from '@/lib/lex-stream';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import Navbar from '@/components/Navbar';
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/client';
 import {
-  Send,
-  Scale,
-  BookOpen,
-  FileText,
-  Briefcase,
-  Users,
-  Home,
-  Gavel,
-  Sparkles,
-  ChevronDown,
-  Copy,
-  Check,
-  RotateCcw,
-  Trash2,
-  MessageSquare,
-  Plus,
-  Bot,
-  User,
+  appendLexMessages, createLexThread, isLexSchemaUnavailable, listLexThreads, readLexThread, removeLexThread,
+  HISTORY_PAGE_SIZE, MAX_QUESTION_LENGTH, type LexMessage as Message, type LexThread,
+} from '@/lib/lex-history';
+import './workspace.css';
+import { toast } from 'sonner';
+import {
+  ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Briefcase, CircleCheck, CloudOff, Copy, FileText, Gavel,
+  Home, MessageSquare, PanelLeft, Plus, RotateCcw, Scale, Search, Sparkles,
+  Square, SquarePen, Trash2, Users, X,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-
-interface Message {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: Date;
-}
 
 interface SuggestedPrompt {
   icon: React.ElementType;
@@ -47,41 +36,51 @@ interface SuggestedPrompt {
 const copy = {
   id: {
     title: 'Lex AI',
-    subtitle: 'Asisten Hukum Indonesia',
-    tagline: 'Tanyakan apa saja tentang hukum Indonesia',
-    placeholder: 'Tanyakan pertanyaan hukum...',
+    subtitle: 'Ruang Riset & Edukasi Hukum Indonesia',
+    placeholder: 'Ajukan pertanyaan hukum, pasal, atau konsep yang ingin dipelajari...',
     send: 'Kirim',
-    thinking: 'Lex sedang berpikir...',
+    stop: 'Hentikan',
+    thinking: 'Menelaah dasar hukum yang relevan...',
     newChat: 'Percakapan Baru',
-    clearChat: 'Hapus Percakapan',
+    clearChat: 'Hapus',
     copy: 'Salin',
-    copied: 'Disalin!',
-    disclaimer: 'Lex AI memberikan informasi hukum umum, bukan nasihat hukum profesional. Untuk kasus spesifik, konsultasikan dengan advokat berlisensi.',
-    suggestedTitle: 'Pertanyaan Populer',
-    welcomeTitle: 'Halo! Saya Lex 👋',
-    welcomeDesc: 'Asisten AI hukum Indonesia Anda. Saya siap membantu menjawab pertanyaan hukum — dari hukum perdata, pidana, bisnis, ketenagakerjaan, hingga hukum tata negara.',
-    errorMsg: 'Maaf, terjadi kesalahan. Silakan coba lagi.',
-    categories: 'Kategori',
-    all: 'Semua',
+    copied: 'Disalin',
+    retry: 'Ulangi',
+    historyLabel: 'Riwayat Riset',
+    noHistory: 'Belum ada riwayat percakapan',
+    disclaimer:
+      'Lex AI adalah asisten edukasi hukum, bukan advokat berlisensi. Informasi bersifat umum dan tidak menggantikan konsultasi hukum profesional.',
+    suggestedTitle: 'Topik & Pertanyaan Terkurasi',
+    welcomeTitle: 'Pahami hukum, satu pertanyaan dalam satu waktu.',
+    welcomeDesc:
+      'Asisten riset hukum Indonesia untuk membantu memahami asas, peraturan perundang-undangan, dan penerapan praktis secara terstruktur.',
+    errorMsg: 'Maaf, terjadi gangguan saat memproses pertanyaan Anda. Silakan coba ulangi.',
+    jumpToLatest: 'Kembali ke terbaru',
+    enterHint: 'Enter untuk kirim · Shift + Enter baris baru',
   },
   en: {
     title: 'Lex AI',
-    subtitle: 'Indonesian Law Assistant',
-    tagline: 'Ask anything about Indonesian law',
-    placeholder: 'Ask a legal question...',
+    subtitle: 'Indonesian Legal Research & Education Workspace',
+    placeholder: 'Ask a legal question, statute, or concept to explore...',
     send: 'Send',
-    thinking: 'Lex is thinking...',
-    newChat: 'New Chat',
-    clearChat: 'Clear Chat',
+    stop: 'Stop',
+    thinking: 'Reviewing relevant legal foundations...',
+    newChat: 'New Conversation',
+    clearChat: 'Clear',
     copy: 'Copy',
-    copied: 'Copied!',
-    disclaimer: 'Lex AI provides general legal information, not professional legal advice. For specific cases, consult a licensed attorney.',
-    suggestedTitle: 'Popular Questions',
-    welcomeTitle: 'Hello! I\'m Lex 👋',
-    welcomeDesc: 'Your Indonesian law AI assistant. I\'m ready to answer your legal questions — covering civil law, criminal law, business, employment, and constitutional law.',
-    errorMsg: 'Sorry, an error occurred. Please try again.',
-    categories: 'Categories',
-    all: 'All',
+    copied: 'Copied',
+    retry: 'Retry',
+    historyLabel: 'Research History',
+    noHistory: 'No conversation history yet',
+    disclaimer:
+      'Lex AI is an educational legal assistant, not a licensed attorney. Responses provide general legal information, not professional representation.',
+    suggestedTitle: 'Curated Questions & Topics',
+    welcomeTitle: 'Understand the law, one question at a time.',
+    welcomeDesc:
+      'An Indonesian legal education assistant helping you explore principles, statutory foundations, and practical applications clearly.',
+    errorMsg: 'Sorry, an error occurred while processing your question. Please try again.',
+    jumpToLatest: 'Jump to latest',
+    enterHint: 'Enter to send · Shift + Enter for new line',
   },
 };
 
@@ -91,212 +90,212 @@ const suggestedPrompts: SuggestedPrompt[] = [
   {
     icon: Briefcase,
     label: 'Pendirian PT',
-    prompt: 'Apa saja syarat dan prosedur mendirikan PT (Perseroan Terbatas) di Indonesia setelah UU Cipta Kerja? Sebutkan dasar hukum, modal minimum, dan kewajiban hukumnya.',
+    prompt:
+      'Apa saja syarat dan prosedur mendirikan PT (Perseroan Terbatas) di Indonesia setelah UU Cipta Kerja? Sebutkan dasar hukum, modal minimum, dan kewajiban hukumnya.',
     category: 'bisnis',
   },
   {
     icon: Briefcase,
     label: 'Kepailitan & PKPU',
-    prompt: 'Apa perbedaan antara Kepailitan dan PKPU (Penundaan Kewajiban Pembayaran Utang)? Bagaimana prosedurnya berdasarkan UU No. 37/2004?',
+    prompt:
+      'Apa perbedaan antara Kepailitan dan PKPU (Penundaan Kewajiban Pembayaran Utang)? Bagaimana prosedurnya berdasarkan UU No. 37/2004?',
     category: 'bisnis',
   },
   {
     icon: Users,
     label: 'PHK & Pesangon',
-    prompt: 'Bagaimana aturan PHK dan perhitungan pesangon berdasarkan PP No. 35/2021 (turunan UU Cipta Kerja)? Apa saja hak pekerja yang di-PHK sepihak?',
+    prompt:
+      'Bagaimana aturan PHK dan perhitungan pesangon berdasarkan PP No. 35/2021 (turunan UU Cipta Kerja)? Apa saja hak pekerja yang di-PHK sepihak?',
     category: 'ketenagakerjaan',
   },
   {
     icon: Users,
     label: 'PKWT vs PKWTT',
-    prompt: 'Apa perbedaan hukum antara PKWT (kontrak) dan PKWTT (tetap)? Kapan PKWT bisa diubah menjadi PKWTT demi hukum berdasarkan PP No. 35/2021?',
+    prompt:
+      'Apa perbedaan hukum antara PKWT (kontrak) dan PKWTT (tetap)? Kapan PKWT bisa diubah menjadi PKWTT demi hukum berdasarkan PP No. 35/2021?',
     category: 'ketenagakerjaan',
   },
   {
     icon: Home,
     label: 'HM, HGB & HGU',
-    prompt: 'Apa perbedaan Hak Milik, HGB, dan HGU berdasarkan UUPA No. 5/1960 dan PP No. 18/2021? Siapa yang bisa memiliki masing-masing hak tersebut?',
+    prompt:
+      'Apa perbedaan Hak Milik, HGB, dan HGU berdasarkan UUPA No. 5/1960 dan PP No. 18/2021? Siapa yang bisa memiliki masing-masing hak tersebut?',
     category: 'pertanahan',
   },
   {
     icon: Home,
     label: 'Sengketa Tanah',
-    prompt: 'Bagaimana prosedur penyelesaian sengketa tanah di Indonesia? Apa saja jalur yang tersedia: mediasi BPN, gugatan perdata, atau PTUN?',
+    prompt:
+      'Bagaimana prosedur penyelesaian sengketa tanah di Indonesia? Apa saja jalur yang tersedia: mediasi BPN, gugatan perdata, atau PTUN?',
     category: 'pertanahan',
   },
   {
     icon: Gavel,
     label: 'KUHP Baru 2026',
-    prompt: 'Apa saja perubahan penting dalam KUHP baru (UU No. 1/2023) yang berlaku mulai 2 Januari 2026? Apa perbedaannya dengan KUHP lama (WvS)?',
+    prompt:
+      'Apa saja perubahan penting dalam KUHP baru (UU No. 1/2023) yang berlaku mulai 2 Januari 2026? Apa perbedaannya dengan KUHP lama (WvS)?',
     category: 'pidana',
   },
   {
     icon: Gavel,
     label: 'Praperadilan',
-    prompt: 'Apa yang dimaksud dengan praperadilan dalam KUHAP? Apa saja objek praperadilan dan bagaimana prosedur pengajuannya?',
+    prompt:
+      'Apa yang dimaksud dengan praperadilan dalam KUHAP? Apa saja objek praperadilan dan bagaimana prosedur pengajuannya?',
     category: 'pidana',
   },
   {
     icon: FileText,
     label: 'Syarat Sah Kontrak',
-    prompt: 'Jelaskan 4 syarat sahnya perjanjian berdasarkan Pasal 1320 KUHPerdata. Apa akibat hukum jika salah satu syarat tidak terpenuhi (batal demi hukum vs. dapat dibatalkan)?',
+    prompt:
+      'Jelaskan 4 syarat sahnya perjanjian berdasarkan Pasal 1320 KUHPerdata. Apa akibat hukum jika salah satu syarat tidak terpenuhi (batal demi hukum vs. dapat dibatalkan)?',
     category: 'perdata',
   },
   {
     icon: FileText,
     label: 'Wanprestasi & PMH',
-    prompt: 'Apa perbedaan antara Wanprestasi (Pasal 1243 KUHPerdata) dan Perbuatan Melawan Hukum/PMH (Pasal 1365 KUHPerdata)? Bagaimana cara menuntut ganti rugi masing-masing?',
+    prompt:
+      'Apa perbedaan antara Wanprestasi (Pasal 1243 KUHPerdata) dan Perbuatan Melawan Hukum/PMH (Pasal 1365 KUHPerdata)? Bagaimana cara menuntut ganti rugi masing-masing?',
     category: 'perdata',
   },
   {
     icon: BookOpen,
     label: 'Hukum Waris',
-    prompt: 'Bagaimana sistem hukum waris di Indonesia? Jelaskan perbedaan antara waris BW (KUHPerdata), waris Islam (KHI), dan waris adat beserta dasar hukumnya.',
+    prompt:
+      'Bagaimana sistem hukum waris di Indonesia? Jelaskan perbedaan antara waris BW (KUHPerdata), waris Islam (KHI), dan waris adat beserta dasar hukumnya.',
     category: 'perdata',
   },
   {
     icon: Scale,
     label: 'Gugatan Perdata',
-    prompt: 'Bagaimana prosedur lengkap mengajukan gugatan perdata di Pengadilan Negeri? Jelaskan dari tahap pendaftaran, mediasi wajib (PERMA No. 1/2016), persidangan, hingga putusan.',
+    prompt:
+      'Bagaimana prosedur lengkap mengajukan gugatan perdata di Pengadilan Negeri? Jelaskan dari tahap pendaftaran, mediasi wajib (PERMA No. 1/2016), persidangan, hingga putusan.',
     category: 'acara',
   },
   {
     icon: Scale,
     label: 'Judicial Review MK',
-    prompt: 'Bagaimana prosedur pengujian undang-undang (judicial review) di Mahkamah Konstitusi? Siapa yang berhak mengajukan dan apa syarat legal standing-nya?',
+    prompt:
+      'Bagaimana prosedur pengujian undang-undang (judicial review) di Mahkamah Konstitusi? Siapa yang berhak mengajukan dan apa syarat legal standing-nya?',
     category: 'tata-negara',
   },
   {
     icon: Sparkles,
     label: 'UU ITE Revisi 2024',
-    prompt: 'Apa saja perubahan dalam UU ITE No. 1/2024 (revisi terbaru)? Bagaimana perubahan Pasal 27 tentang pencemaran nama baik dan apa sanksi pidananya?',
+    prompt:
+      'Apa saja perubahan dalam UU ITE No. 1/2024 (revisi terbaru)? Bagaimana perubahan Pasal 27 tentang pencemaran nama baik dan apa sanksi pidananya?',
     category: 'siber',
   },
   {
     icon: Sparkles,
     label: 'Perlindungan Konsumen',
-    prompt: 'Apa hak-hak konsumen berdasarkan UU No. 8/1999? Bagaimana mekanisme pengaduan ke BPSK dan apa bedanya dengan gugatan ke pengadilan?',
+    prompt:
+      'Apa hak-hak konsumen berdasarkan UU No. 8/1999? Bagaimana mekanisme pengaduan ke BPSK dan apa bedanya dengan gugatan ke pengadilan?',
     category: 'konsumen',
   },
   {
     icon: BookOpen,
     label: 'Hak Cipta & Paten',
-    prompt: 'Apa perbedaan antara Hak Cipta (UU No. 28/2014) dan Paten (UU No. 13/2016) di Indonesia? Kapan perlindungan mulai berlaku dan berapa lama masa perlindungannya?',
+    prompt:
+      'Apa perbedaan antara Hak Cipta (UU No. 28/2014) dan Paten (UU No. 13/2016) di Indonesia? Kapan perlindungan mulai berlaku dan berapa lama masa perlindungannya?',
     category: 'hki',
   },
 ];
 
-
-// ─── Markdown Renderer ────────────────────────────────────────────────────────
+// ─── Editorial Markdown Renderer ──────────────────────────────────────────────
 
 function MarkdownRenderer({ content }: { content: string }) {
   return (
-    <div className="markdown-content">
+    <div className="markdown-content space-y-2">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
+          img: () => null,
           h1: ({ children }) => (
-            <h1 className="text-base sm:text-lg font-serif font-bold text-[#3e0b0b] mt-4 mb-2 pb-1.5 border-b border-[#7a1c1c]/20 flex items-center gap-2">
-              <span className="w-1.5 h-4.5 bg-[#7a1c1c] rounded-full inline-block shrink-0" />
-              <span>{children}</span>
-            </h1>
+            <h2 className="text-xl sm:text-[1.35rem] font-serif font-semibold text-[var(--oxblood)] mt-5 mb-2.5 pb-2 border-b border-[var(--border-hairline)]">
+              {children}
+            </h2>
           ),
           h2: ({ children }) => (
-            <h2 className="text-sm sm:text-base font-serif font-bold text-[#641414] mt-3.5 mb-1.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-              <span className="text-[#d4af37] text-xs">§</span>
+            <h2 className="text-lg font-serif font-semibold text-[var(--oxblood)] mt-4 mb-2 pb-1 border-b border-[var(--border-subtle)] flex items-baseline gap-2">
+              <span className="text-[var(--antique-gold)] text-sm font-normal">§</span>
               <span>{children}</span>
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="text-xs sm:text-sm font-bold text-[#7a1c1c] mt-3 mb-1.5 flex items-center gap-1.5">
-              <span className="text-[#d4af37] text-xs">⚖</span>
-              <span>{children}</span>
+            <h3 className="text-sm sm:text-[15px] font-serif font-semibold text-[var(--burgundy)] mt-3.5 mb-1.5">
+              {children}
             </h3>
           ),
           h4: ({ children }) => (
-            <h4 className="text-xs font-bold text-gray-900 mt-2 mb-1">
+            <h4 className="text-xs uppercase tracking-wider font-semibold text-[var(--ink)] mt-3 mb-1">
               {children}
             </h4>
           ),
           p: ({ children }) => (
-            <p className="text-xs sm:text-sm text-gray-800 leading-relaxed mb-2.5 last:mb-0">
+            <p className="text-[13.5px] sm:text-sm text-[var(--ink)] leading-[1.7] mb-3 last:mb-0">
               {children}
             </p>
           ),
           strong: ({ children }) => (
-            <strong className="font-bold text-gray-950 bg-amber-500/10 px-1 py-0.5 rounded text-[12px] sm:text-[13px] border border-amber-500/20 inline-block my-0.5">
+            <strong className="font-semibold text-[var(--oxblood)] bg-[var(--ivory)] px-1 py-0.5 rounded-[2px]">
               {children}
             </strong>
           ),
-          em: ({ children }) => (
-            <em className="italic text-gray-700">{children}</em>
-          ),
+          em: ({ children }) => <em className="italic text-[var(--ink-muted)]">{children}</em>,
           ul: ({ children }) => (
-            <ul className="space-y-1.5 my-2.5 pl-1 text-xs sm:text-sm text-gray-800">
+            <ul className="list-disc ps-5 space-y-1.5 my-2.5 text-[13.5px] sm:text-sm text-[var(--ink)]">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="space-y-2 my-2.5 pl-1 list-decimal list-inside text-xs sm:text-sm text-gray-800 font-medium">
+            <ol className="space-y-2 my-2.5 pl-4 list-decimal text-[13.5px] sm:text-sm text-[var(--ink)]">
               {children}
             </ol>
           ),
           li: ({ children }) => (
-            <li className="flex items-start gap-2 leading-relaxed text-gray-800 text-xs sm:text-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#7a1c1c] mt-1.5 shrink-0" />
-              <span className="flex-1">{children}</span>
-            </li>
+            <li className="ps-1 leading-[1.65] text-[var(--ink)]">{children}</li>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-3 border-l-4 border-[#7a1c1c] bg-[#7a1c1c]/5 rounded-r-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-700 italic shadow-2xs">
+            <blockquote className="my-3.5 border-l-2 border-[var(--burgundy)] bg-[var(--ivory)] px-4 py-3 text-[13px] sm:text-sm text-[var(--ink)] italic">
               {children}
             </blockquote>
           ),
           table: ({ children }) => (
-            <div className="overflow-x-auto my-3 rounded-xl border border-gray-200 shadow-2xs">
-              <table className="w-full text-left text-xs border-collapse">
-                {children}
-              </table>
+            <div className="overflow-x-auto my-4 border border-[var(--border-hairline)] rounded-[2px]">
+              <table className="w-full text-left text-xs border-collapse">{children}</table>
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-[#7a1c1c] text-white text-[11px] font-semibold uppercase tracking-wider">
+            <thead className="bg-[var(--oxblood)] text-white text-[11px] font-semibold uppercase tracking-wider">
               {children}
             </thead>
           ),
           tbody: ({ children }) => (
-            <tbody className="divide-y divide-gray-100 bg-white">
-              {children}
-            </tbody>
+            <tbody className="divide-y divide-[var(--border-hairline)] bg-white">{children}</tbody>
           ),
           tr: ({ children }) => (
-            <tr className="hover:bg-[#7a1c1c]/5 transition-colors">
-              {children}
-            </tr>
+            <tr className="hover:bg-[var(--ivory-surface)] transition-colors">{children}</tr>
           ),
           th: ({ children }) => (
-            <th className="px-3 py-2 font-semibold text-white whitespace-nowrap">
-              {children}
-            </th>
+            <th className="px-3.5 py-2.5 font-semibold text-white whitespace-nowrap">{children}</th>
           ),
           td: ({ children }) => (
-            <td className="px-3 py-2 text-gray-700 align-top">
-              {children}
-            </td>
+            <td className="px-3.5 py-2.5 text-[var(--ink)] align-top">{children}</td>
+          ),
+          pre: ({ children }) => (
+            <pre className="overflow-x-auto bg-ivory text-ink p-3 rounded-xl text-xs">{children}</pre>
           ),
           code: ({ children, className }) => {
             const isInline = !className;
             return isInline ? (
-              <code className="bg-[#7a1c1c]/10 text-[#7a1c1c] text-xs px-1.5 py-0.5 rounded font-mono font-medium">
+              <code className="bg-[var(--ivory)] border border-[var(--border-hairline)] text-[var(--oxblood)] text-xs px-1.5 py-0.5 rounded-[2px] font-mono">
                 {children}
               </code>
             ) : (
-              <pre className="bg-gray-900 text-gray-100 p-3 rounded-xl overflow-x-auto text-xs my-2.5 font-mono">
-                <code>{children}</code>
-              </pre>
+              <code className={className}>{children}</code>
             );
           },
-          hr: () => <hr className="my-3.5 border-gray-200" />,
+          hr: () => <hr className="my-4 border-[var(--border-hairline)]" />,
         }}
       >
         {content}
@@ -305,536 +304,578 @@ function MarkdownRenderer({ content }: { content: string }) {
   );
 }
 
-// ─── Chat Bubble ──────────────────────────────────────────────────────────────
-
-function ChatBubble({ message, onCopy }: { message: Message; onCopy: (text: string) => void }) {
-  const isUser = message.role === 'user';
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    onCopy(message.content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <div className={`flex gap-3 group ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
-      {/* Avatar */}
-      <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-xs mt-0.5 ${
-        isUser
-          ? 'bg-[#7a1c1c] text-white'
-          : 'bg-gradient-to-br from-[#7a1c1c] via-[#8c2222] to-[#5a1414] text-[#d4af37] border border-[#d4af37]/30'
-      }`}>
-        {isUser ? <User size={14} /> : <Scale size={14} />}
-      </div>
-
-      {/* Bubble */}
-      <div className={`max-w-[85%] sm:max-w-[88%] lg:max-w-[92%] relative ${isUser ? 'items-end' : 'items-start'} flex flex-col gap-1 min-w-0`}>
-        <div className={`px-4 sm:px-5 py-3.5 rounded-2xl shadow-xs overflow-hidden ${
-          isUser
-            ? 'bg-[#7a1c1c] text-white rounded-tr-xs'
-            : 'bg-white border border-gray-100/90 text-gray-800 rounded-tl-xs'
-        }`}>
-          {isUser ? (
-            <p className="text-sm leading-relaxed text-white whitespace-pre-wrap">{message.content}</p>
-          ) : (
-            <div className="text-sm">
-              <MarkdownRenderer content={message.content} />
-            </div>
-          )}
-        </div>
-
-        {/* Actions */}
-        <div className={`flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity ${isUser ? 'flex-row-reverse' : ''}`}>
-          <span className="text-[10px] text-gray-400">
-            {message.timestamp.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
-          </span>
-          {!isUser && (
-            <button
-              onClick={handleCopy}
-              className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-[#7a1c1c] transition-colors px-1.5 py-0.5 rounded hover:bg-gray-100 cursor-pointer"
-            >
-              {copied ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
-              <span>{copied ? 'Disalin' : 'Salin'}</span>
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Typing Indicator ─────────────────────────────────────────────────────────
-
-function TypingIndicator() {
-  return (
-    <div className="flex gap-3">
-      <div className="shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-[#d4af37] to-[#b8941e] text-white flex items-center justify-center shadow-sm">
-        <Scale size={14} />
-      </div>
-      <div className="bg-white border border-gray-100 rounded-2xl rounded-tl-sm px-4 py-3 shadow-xs">
-        <div className="flex gap-1.5 items-center h-4">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="w-2 h-2 rounded-full bg-[#7a1c1c]/40"
-              style={{ animation: `bounce 1.4s ease-in-out ${i * 0.2}s infinite` }}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
 export default function LexAIPage() {
+  return (
+    <Suspense fallback={<main className="p-8 text-ink-muted" role="status">Memuat Lex AI…</main>}>
+      <LexAIEntry />
+    </Suspense>
+  );
+}
+
+function LexAIEntry() {
+  const sampleId = useSearchParams().get('contoh');
+  const sample = LEX_SAMPLE_QUESTIONS.find((item) => item.id === sampleId);
+  const [account, setAccount] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    try {
+      const { data: { subscription } } = createClient().auth.onAuthStateChange((_event, session) => {
+        setAccount(session?.user.id ?? null);
+      });
+      return () => subscription.unsubscribe();
+    } catch {
+      const timer = setTimeout(() => setAccount(null), 0);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  return (
+    <LexAIWorkspace
+      key={`${account ?? (account === null ? 'guest' : 'loading')}:${sample?.id ?? ''}`}
+      account={account}
+      initialPrompt={sample?.question ?? ''}
+    />
+  );
+}
+
+type UnsavedTurn = { id: string; title: string; messages: Message[] };
+
+function LexAIWorkspace({ initialPrompt, account }: {
+  initialPrompt: string;
+  account: string | null | undefined;
+}) {
   const { lang } = useLanguage();
   const t = copy[lang] ?? copy.id;
-
+  const id = lang === 'id';
+  const [threads, setThreads] = useState<LexThread[]>([]);
+  const [remoteThreads, setRemoteThreads] = useState<LexThread[]>([]);
+  const [active, setActive] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [history, setHistory] = useState<'loading' | 'ready' | 'error' | 'unavailable'>('loading');
+  const [storage, setStorage] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [syncUnavailable, setSyncUnavailable] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [historyRevision, setHistoryRevision] = useState(0);
+  const [query, setQuery] = useState('');
+  const [input, setInput] = useState(initialPrompt);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [streamingContent, setStreamingContent] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [chatHistory, setChatHistory] = useState<{ id: string; title: string; date: Date }[]>([]);
+  const [streaming, setStreaming] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [jump, setJump] = useState(false);
+  const [desktopSidebar, setDesktopSidebar] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<LexThread | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [allExamples, setAllExamples] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const deletion = useRef<HTMLDialogElement>(null);
+  const follow = useRef(true);
+  const request = useRef<AbortController | null>(null);
+  const openingToken = useRef(0);
+  const historyToken = useRef(0);
+  const [pending] = useState(() => new LexSaveQueue<UnsavedTurn>());
+  const synchronizedThreads = useRef(new Set<string>());
+  const deleted = useRef(new Set<string>());
+  const streamedText = useRef('');
+  const authReady = account !== undefined;
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const keyword = query.trim();
+  const keyLower = keyword.toLocaleLowerCase(lang);
+  const activeThread = threads.find((thread) => thread.id === active) ??
+    remoteThreads.find((thread) => thread.id === active);
+  const sidebarThreads = Array.from(new Map(
+    [...remoteThreads, ...threads].map((thread) => [thread.id, thread]),
+  ).values()).filter((thread) => thread.title.toLocaleLowerCase(lang).includes(keyLower))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
 
-  const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  useEffect(() => {
+    if (!account) return;
+    const controller = { current: true };
+    const timer = setTimeout(async () => {
+      historyToken.current++;
+      setHistory('loading');
+      setLoadingMore(false);
+      try {
+        const result = await listLexThreads(account, keyword);
+        if (!controller.current) return;
+        setRemoteThreads(result.filter((thread) => !deleted.current.has(thread.id)));
+        setHasMore(result.length === HISTORY_PAGE_SIZE);
+        setHistory('ready');
+      } catch (error) {
+        if (controller.current) setHistory(isLexSchemaUnavailable(error) ? 'unavailable' : 'error');
+      }
+    }, keyword ? 220 : 0);
+    return () => {
+      controller.current = false;
+      historyToken.current++;
+      clearTimeout(timer);
+    };
+  }, [account, keyword, historyRevision]);
+
+  useEffect(() => () => {
+    request.current?.abort();
+    openingToken.current++;
+    historyToken.current++;
   }, []);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, streamingContent, scrollToBottom]);
+    if (!account || (storage !== 'saving' && storage !== 'error')) return;
+    const warnIfUnsaved = (event: BeforeUnloadEvent) => {
+      if (!pending.size) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warnIfUnsaved);
+    return () => window.removeEventListener('beforeunload', warnIfUnsaved);
+  }, [account, pending, storage]);
 
-  // Auto-resize textarea
   useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.style.height = 'auto';
-      inputRef.current.style.height = `${Math.min(inputRef.current.scrollHeight, 120)}px`;
-    }
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeDrawerOnDesktop = () => {
+      if (desktop.matches) setDrawerOpen(false);
+    };
+    desktop.addEventListener('change', closeDrawerOnDesktop);
+    return () => desktop.removeEventListener('change', closeDrawerOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    if (!messages.length && !streaming) el.scrollTo({ top: 0, behavior: 'instant' });
+    else if (follow.current) el.scrollTo({ top: el.scrollHeight, behavior: 'instant' });
+  }, [messages, streaming]);
+
+  useEffect(() => {
+    const el = composer.current;
+    if (!el) return;
+    el.style.height = '0px';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [input]);
 
-  const handleSend = async (text?: string) => {
-    const content = text ?? input.trim();
-    if (!content || isLoading) return;
+  useEffect(() => {
+    const el = drawer.current;
+    if (!el) return;
+    if (drawerOpen && !el.open) el.showModal();
+    else if (!drawerOpen && el.open) el.close();
+  }, [drawerOpen]);
 
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content,
-      timestamp: new Date(),
-    };
+  useEffect(() => {
+    const el = deletion.current;
+    if (!el) return;
+    if (deleteTarget && !el.open) el.showModal();
+    else if (!deleteTarget && el.open) el.close();
+  }, [deleteTarget]);
 
-    setMessages((prev) => [...prev, userMessage]);
-    setInput('');
-    setIsLoading(true);
-    setStreamingContent('');
-
-    const allMessages = [...messages, userMessage];
-
-    // Save to chat history (first message = title)
-    if (messages.length === 0) {
-      setChatHistory((prev) => [
-        { id: Date.now().toString(), title: content.slice(0, 50), date: new Date() },
-        ...prev,
-      ]);
+  const flushHistory = useCallback(async () => {
+    if (!account || !pending.size) return;
+    setStorage('saving');
+    setSyncUnavailable(false);
+    try {
+      await pending.flush(async (change) => {
+        if (!synchronizedThreads.current.has(change.id)) {
+          await createLexThread(account, change.id, change.title);
+          synchronizedThreads.current.add(change.id);
+        }
+        await appendLexMessages(account, change.id, change.messages);
+      });
+      setStorage(pending.size ? 'saving' : 'saved');
+    } catch (error) {
+      setSyncUnavailable(isLexSchemaUnavailable(error));
+      setStorage('error');
     }
+  }, [account, pending]);
 
-    abortControllerRef.current = new AbortController();
+  useEffect(() => {
+    const resume = () => { void flushHistory(); };
+    window.addEventListener('online', resume);
+    return () => window.removeEventListener('online', resume);
+  }, [flushHistory]);
 
+  function remember(threadId: string, next: Message[], save?: Message) {
+    const title = Array.from(next[0]?.content.replace(/\s+/g, ' ').trim() ?? '').slice(0, 85).join('');
+    if (!title) return;
+    const date = next[next.length - 1].timestamp;
+    setThreads((old) => [
+      { id: threadId, title, date, messages: next },
+      ...old.filter((thread) => thread.id !== threadId),
+    ]);
+    if (account && save && !save.isError) {
+      pending.push({ id: threadId, title, messages: [save] });
+      void flushHistory();
+    }
+  }
+
+  async function moreHistory() {
+    if (!account || loadingMore) return;
+    const token = historyToken.current;
+    const last = remoteThreads.at(-1);
+    setLoadingMore(true);
+    try {
+      const page = await listLexThreads(account, keyword, last);
+      if (token !== historyToken.current) return;
+      setHasMore(page.length === HISTORY_PAGE_SIZE);
+      setRemoteThreads((old) => [...old, ...page]);
+    } catch {
+      if (token === historyToken.current) toast.error(id ? 'Riwayat gagal dimuat.' : 'Could not load history.');
+    } finally {
+      if (token === historyToken.current) setLoadingMore(false);
+    }
+  }
+
+  function stopGeneration() {
+    const controller = request.current;
+    if (!controller) return;
+    controller.abort();
+    request.current = null;
+    const text = streamedText.current;
+    streamedText.current = '';
+    setStreaming('');
+    setBusy(false);
+    if (active && text.trim()) {
+      const partial: Message = { id: crypto.randomUUID(), content: text, role: 'assistant', partial: true, timestamp: new Date() };
+      const next = [...messages, partial];
+      setMessages(next);
+      remember(active, next, partial);
+    }
+  }
+
+  function newChat() {
+    if (request.current) stopGeneration();
+    openingToken.current++;
+    setActive(null);
+    setOpening(false);
+    setMessages([]);
+    setInput('');
+    setJump(false);
+    setAllExamples(false);
+    follow.current = true;
+    setDrawerOpen(false);
+  }
+
+  async function openThread(thread: LexThread) {
+    if (thread.id === active && !opening) {
+      setDrawerOpen(false);
+      return;
+    }
+    if (request.current) stopGeneration();
+    const token = ++openingToken.current;
+    setDrawerOpen(false);
+    setOpening(true);
+    try {
+      // Keep in-memory messages if there is an unsynced turn. Otherwise load the current cloud copy.
+      const unsaved = pending.some((item) => item.id === thread.id);
+      const next = account && !unsaved ? await readLexThread(account, thread.id) : (thread.messages ?? []);
+      if (token !== openingToken.current) return;
+      if (account && !unsaved) synchronizedThreads.current.add(thread.id);
+      setActive(thread.id);
+      setMessages(next);
+      setInput('');
+      setJump(false);
+      follow.current = true;
+    } catch {
+      if (token === openingToken.current) toast.error(id ? 'Percakapan gagal dibuka.' : 'Could not open conversation.');
+    } finally {
+      if (token === openingToken.current) setOpening(false);
+    }
+  }
+
+  async function deleteChat() {
+    const thread = deleteTarget;
+    if (!thread || deleting) return;
+    setDeleting(true);
+    try {
+      if (pending.some((entry) => entry.id === thread.id)) {
+        await flushHistory();
+        if (pending.some((entry) => entry.id === thread.id)) throw new Error('Pending writes');
+      }
+      if (account) await removeLexThread(account, thread.id);
+      deleted.current.add(thread.id);
+      synchronizedThreads.current.delete(thread.id);
+      setThreads((old) => old.filter((item) => item.id !== thread.id));
+      setRemoteThreads((old) => old.filter((item) => item.id !== thread.id));
+      if (active === thread.id) newChat();
+      setDeleteTarget(null);
+      if (account) setHistoryRevision((old) => old + 1);
+    } catch {
+      toast.error(id ? 'Percakapan belum terhapus. Coba lagi setelah sinkronisasi selesai.' : 'Conversation was not deleted. Try again after syncing.');
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  async function generate(threadId: string, next: Message[]) {
+    const controller = new AbortController();
+    request.current = controller;
+    streamedText.current = '';
+    follow.current = true;
+    setJump(false);
+    setBusy(true);
     try {
       const response = await fetch('/api/lex-ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: allMessages.map((m) => ({ role: m.role, content: m.content })),
+          messages: next.filter((message) => !message.isError && !message.partial).slice(-24)
+            .map(({ role, content }) => ({ role, content })),
         }),
-        signal: abortControllerRef.current.signal,
+        signal: controller.signal,
       });
-
-      if (!response.ok) {
-        const errorJson = await response.json().catch(() => null);
-        console.error('Lex AI API error response:', errorJson);
-        const errMsg = errorJson?.error === 'Groq API key not configured'
-          ? (lang === 'id' ? 'Kunci Groq API belum dikonfigurasi di server.' : 'Groq API key is not configured on server.')
-          : t.errorMsg;
-        throw new Error(errMsg);
-      }
-
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-      let accumulated = '';
-
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          const chunk = decoder.decode(value, { stream: true });
-          const lines = chunk.split('\n');
-
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const data = line.slice(6);
-              if (data === '[DONE]') continue;
-              try {
-                const parsed = JSON.parse(data);
-                const delta = parsed.choices?.[0]?.delta?.content;
-                if (delta) {
-                  accumulated += delta;
-                  setStreamingContent(accumulated);
-                }
-              } catch {
-                // skip malformed JSON
-              }
-            }
-          }
-        }
-      }
-
-      if (!accumulated.trim()) {
-        throw new Error(t.errorMsg);
-      }
-
-      // Finalize message
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: accumulated,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, assistantMessage]);
-      setStreamingContent('');
-    } catch (error: unknown) {
-      if (error instanceof Error && error.name === 'AbortError') return;
-      const messageText = error instanceof Error && error.message ? error.message : t.errorMsg;
-      const errMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: messageText,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, errMessage]);
-      setStreamingContent('');
+      if (!response.ok || !response.body) throw new Error('AI unavailable');
+      const text = await readLexStream(response.body, (value) => {
+        if (request.current !== controller || controller.signal.aborted) return;
+        streamedText.current = value;
+        setStreaming(value);
+      });
+      if (request.current !== controller || controller.signal.aborted) return;
+      if (!text.trim()) throw new Error('Empty AI response');
+      const answer: Message = { id: crypto.randomUUID(), content: text, role: 'assistant', timestamp: new Date() };
+      const complete = [...next, answer];
+      setMessages(complete);
+      remember(threadId, complete, answer);
+    } catch {
+      if (request.current !== controller || controller.signal.aborted) return;
+      const partial = streamedText.current;
+      const prior = partial.trim() ? [...next, {
+        id: crypto.randomUUID(), content: partial, role: 'assistant' as const, partial: true, timestamp: new Date(),
+      }] : next;
+      if (prior !== next) remember(threadId, prior, prior[prior.length - 1]);
+      setMessages([...prior, {
+        id: crypto.randomUUID(), role: 'assistant', content: t.errorMsg, timestamp: new Date(), isError: true,
+      }]);
     } finally {
-      setIsLoading(false);
+      if (request.current === controller) {
+        request.current = null;
+        streamedText.current = '';
+        setStreaming('');
+        setBusy(false);
+      }
     }
-  };
+  }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
+  function send() {
+    const content = input.trim();
+    if (!authReady || opening || !content || content.length > MAX_QUESTION_LENGTH || request.current) return;
+    const threadId = active ?? crypto.randomUUID();
+    const message: Message = { id: crypto.randomUUID(), role: 'user', content, timestamp: new Date() };
+    const next = [...messages.filter((item) => !item.isError), message];
+    setActive(threadId);
+    setMessages(next);
+    setInput('');
+    remember(threadId, next, message);
+    void generate(threadId, next);
+  }
+
+  function retry() {
+    if (!active || opening || request.current) return;
+    const next = messages.filter((message) => !message.isError);
+    setMessages(next);
+    void generate(active, next);
+  }
+
+  async function copyAnswer(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t.copied);
+    } catch {
+      toast.error(id ? 'Tidak bisa menyalin jawaban.' : 'Could not copy response.');
     }
-  };
+  }
 
-  const handleClearChat = () => {
-    setMessages([]);
-    setStreamingContent('');
-    abortControllerRef.current?.abort();
-  };
+  const sidebarContent = (
+    <div className="lex-rail flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center justify-between px-5 py-5">
+        <Link href="/" className="inline-flex items-center gap-2.5 text-sm font-semibold text-oxblood" aria-label="Ruang Hukum">
+          <span className="lex-mark"><Scale size={17} /></span>
+          Ruang Hukum
+        </Link>
+      </div>
+      <div className="px-3.5 pb-4 space-y-2">
+        <button type="button" onClick={newChat} className="lex-new w-full"><Plus size={17} />{t.newChat}</button>
+        <label className="lex-search">
+          <Search size={15} aria-hidden="true" />
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={id ? 'Cari percakapan' : 'Search conversations'} aria-label={id ? 'Cari percakapan' : 'Search conversations'} />
+        </label>
+      </div>
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-4">
+        <h2 className="px-2 mb-2 text-xs font-semibold text-ink-muted">{id ? 'Riwayat percakapan' : 'Conversation history'}</h2>
+        {account && history === 'loading' && <p className="lex-rail-note" role="status">{id ? 'Memuat riwayat…' : 'Loading history…'}</p>}
+        {account && (history === 'error' || history === 'unavailable') && (
+          <div className="lex-rail-note" role="status">
+            {history === 'unavailable'
+              ? (id ? 'Penyimpanan akun belum aktif di server.' : 'Account storage has not been enabled on the server.')
+              : (id ? 'Riwayat tersimpan belum bisa dimuat.' : 'Saved history could not be loaded.')}
+            <button type="button" className="lex-text-action" onClick={() => setHistoryRevision((n) => n + 1)}>{t.retry}</button>
+          </div>
+        )}
+        {sidebarThreads.length === 0 && (!account || history === 'ready') && (
+          <p className="lex-rail-note">{keyword ? (id ? 'Tidak ada percakapan yang cocok.' : 'No matching conversations.') : t.noHistory}</p>
+        )}
+        <ul className="space-y-0.5">
+          {sidebarThreads.map((thread) => (
+            <li key={thread.id} className="lex-thread" data-current={active === thread.id}>
+              <button type="button" onClick={() => void openThread(thread)} aria-current={active === thread.id ? 'true' : undefined} title={thread.title} className="lex-thread-title">
+                <MessageSquare size={15} className="shrink-0" aria-hidden="true" />
+                <span className="truncate">{thread.title}</span>
+              </button>
+              <button type="button" className="lex-icon lex-delete" disabled={busy || opening} aria-label={`${id ? 'Hapus' : 'Delete'}: ${thread.title}`} onClick={() => {
+                setDrawerOpen(false);
+                setDeleteTarget(thread);
+              }}><Trash2 size={15} /></button>
+            </li>
+          ))}
+        </ul>
+        {account && hasMore && history === 'ready' && <button type="button" disabled={loadingMore} className="lex-text-action px-2" onClick={() => void moreHistory()}>{loadingMore ? '…' : id ? 'Muat lainnya' : 'Load more'}</button>}
+      </div>
+      <div className="border-t border-[var(--border-hairline)] p-4 text-xs leading-relaxed text-ink-muted">
+        {account ? (id ? 'Riwayat disimpan di akun ini.' : 'History is saved to this account.')
+          : <><Link href="/login" className="font-semibold text-burgundy underline underline-offset-4">{id ? 'Masuk' : 'Sign in'}</Link>{id ? ' untuk menyimpan percakapan.' : ' to save conversations.'}</>}
+      </div>
+    </div>
+  );
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text).catch(() => {});
-  };
-
-  const categories = [
-    { id: 'all', label: 'Semua' },
-    { id: 'bisnis', label: 'Bisnis' },
-    { id: 'ketenagakerjaan', label: 'Tenaga Kerja' },
-    { id: 'perdata', label: 'Perdata' },
-    { id: 'pidana', label: 'Pidana' },
-    { id: 'pertanahan', label: 'Pertanahan' },
-    { id: 'acara', label: 'Hukum Acara' },
-    { id: 'tata-negara', label: 'Tata Negara' },
-    { id: 'siber', label: 'Siber & ITE' },
-    { id: 'hki', label: 'HKI' },
-    { id: 'konsumen', label: 'Konsumen' },
-  ];
-
-
-  const filteredPrompts = selectedCategory === 'all'
-    ? suggestedPrompts
-    : suggestedPrompts.filter((p) => p.category === selectedCategory);
-
-  const showWelcome = messages.length === 0 && !isLoading;
+  const welcome = !opening && messages.length === 0 && !busy;
+  const promoted = ['Syarat Sah Kontrak', 'KUHP Baru 2026', 'PKWT vs PKWTT'];
+  const examples = allExamples ? suggestedPrompts : suggestedPrompts.filter((prompt) => promoted.includes(prompt.label));
 
   return (
-    <div className="h-screen max-h-[100dvh] bg-[#f9f5ef] flex flex-col overflow-hidden">
-      <Navbar />
-
-      {/* Page Shell */}
-      <div className="flex-1 flex overflow-hidden min-h-0">
-
-        {/* ── Left Sidebar ── */}
-        <aside className={`
-          flex-col bg-white border-r border-gray-100 shadow-xs transition-all duration-300 z-10
-          hidden lg:flex w-64
-        `}>
-          {/* Lex Brand Header */}
-          <div className="p-4 border-b border-gray-100">
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7a1c1c] to-[#4a0e0e] flex items-center justify-center shadow-sm">
-                <Scale size={17} className="text-[#d4af37]" />
-              </div>
-              <div>
-                <h2 className="font-cinzel font-bold text-[#3e0b0b] text-base leading-none">LEX AI</h2>
-                <p className="text-gray-400 text-[10px] mt-0.5">Powered by Ruang Hukum</p>
-              </div>
-            </div>
-
-            <button
-              onClick={handleClearChat}
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#7a1c1c]/30 text-[#7a1c1c] hover:bg-[#7a1c1c]/5 text-xs font-semibold transition-colors"
-            >
-              <Plus size={14} />
-              {t.newChat}
-            </button>
+    <div className="lex-shell">
+      {desktopSidebar && <aside id="lex-desktop-sidebar" className="hidden lg:flex w-[17rem] shrink-0 flex-col lex-rail-enter" aria-label={id ? 'Riwayat' : 'History'}>
+        {sidebarContent}
+      </aside>}
+      <dialog ref={drawer} className="lex-drawer lg:hidden" aria-label={id ? 'Riwayat percakapan' : 'Conversation history'} onCancel={() => setDrawerOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setDrawerOpen(false); }}>
+        {drawerOpen && <>
+          {sidebarContent}
+          <button type="button" className="lex-icon absolute right-2.5 top-4" onClick={() => setDrawerOpen(false)} aria-label={id ? 'Tutup riwayat' : 'Close history'}><X size={18} /></button>
+        </>}
+      </dialog>
+      <main className={`lex-main ${welcome ? 'lex-welcome' : ''}`}>
+        <header className="lex-bar">
+          <div className="flex min-w-0 items-center gap-2">
+            <button className="lex-icon lex-mobile" type="button" onClick={() => setDrawerOpen(true)} aria-label={id ? 'Buka riwayat' : 'Open history'} aria-expanded={drawerOpen}><PanelLeft size={19} /></button>
+            <button className="lex-icon lex-desktop" type="button" onClick={() => setDesktopSidebar((open) => !open)}
+              aria-label={desktopSidebar ? (id ? 'Sembunyikan riwayat' : 'Hide history') : (id ? 'Buka riwayat desktop' : 'Open desktop history')}
+              aria-expanded={desktopSidebar} aria-controls={desktopSidebar ? 'lex-desktop-sidebar' : undefined}><PanelLeft size={18} /></button>
+            <span className="lex-product">Lex AI</span>
+            {activeThread && <><span aria-hidden="true" className="text-[var(--border-hairline)]">/</span><span className="truncate text-xs text-ink-muted">{activeThread.title}</span></>}
           </div>
-
-          {/* Chat History */}
-          <div className="flex-1 overflow-y-auto p-3">
-            {chatHistory.length > 0 ? (
-              <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-2 mb-2">Riwayat</p>
-                {chatHistory.map((chat) => (
-                  <button
-                    key={chat.id}
-                    className="w-full text-left flex items-start gap-2 px-2.5 py-2 rounded-lg hover:bg-gray-50 transition-colors group"
-                  >
-                    <MessageSquare size={13} className="text-gray-400 mt-0.5 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-xs text-gray-700 font-medium truncate">{chat.title}</p>
-                      <p className="text-[10px] text-gray-400">
-                        {chat.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
-                      </p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-32 text-center">
-                <MessageSquare size={24} className="text-gray-200 mb-2" />
-                <p className="text-xs text-gray-400">Belum ada riwayat percakapan</p>
-              </div>
-            )}
+          <div className="flex items-center gap-2 shrink-0">
+            {account && storage === 'saved' && <span className="lex-saved" role="status"><CircleCheck size={14} aria-hidden="true" />{id ? 'Tersimpan' : 'Saved'}</span>}
+            <Link href="/materials" className="lex-top-link">{id ? 'Materi' : 'Library'} <ArrowUpRight size={14} /></Link>
+            <button type="button" className="lex-icon lex-mobile" onClick={newChat} aria-label={t.newChat}><SquarePen size={18} /></button>
+            {!desktopSidebar && <button type="button" className="lex-icon lex-desktop" onClick={newChat} aria-label={t.newChat}><SquarePen size={18} /></button>}
+            <Link href={account ? '/dashboard' : '/login'} className="lex-top-link hidden sm:inline-flex">{account ? (id ? 'Dasbor' : 'Dashboard') : id ? 'Masuk' : 'Sign in'}</Link>
           </div>
+        </header>
 
-          {/* Disclaimer */}
-          <div className="p-3 border-t border-gray-100">
-            <div className="bg-amber-50 border border-amber-100 rounded-xl p-3">
-              <p className="text-[10px] text-amber-700 leading-relaxed">
-                ⚠️ {t.disclaimer}
-              </p>
+        <div className="lex-scroll" ref={viewport} tabIndex={0} role="region" aria-label={id ? 'Percakapan Lex AI' : 'Lex AI conversation'} onScroll={() => {
+          const el = viewport.current;
+          if (!el) return;
+          follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 112;
+          setJump(!follow.current && messages.length > 0);
+        }}>
+          {opening && <p className="lex-loading" role="status">{id ? 'Membuka percakapan…' : 'Opening conversation…'}</p>}
+          {welcome && (
+            <div className="lex-intro lex-enter">
+              <span className="lex-mark lex-mark-large"><Scale size={23} /></span>
+              <p className="lex-kicker">{id ? 'Asisten edukasi hukum' : 'Legal education assistant'}</p>
+              <h1>{id ? 'Apa yang ingin kamu pahami?' : 'What would you like to understand?'}</h1>
+              <p className="lex-intro-copy">{id ? 'Bahas konsep, istilah, atau contoh kasus hukum Indonesia.' : 'Explore Indonesian legal concepts, terminology, and example cases.'}</p>
             </div>
-          </div>
-        </aside>
-
-        {/* ── Main Chat Area ── */}
-        <main className="flex-1 flex flex-col overflow-hidden">
-
-          {/* Chat Header */}
-          <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-3">
-              {/* Mobile: Lex brand */}
-              <div className="flex items-center gap-2.5 lg:hidden">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7a1c1c] to-[#4a0e0e] flex items-center justify-center shadow-sm">
-                  <Scale size={15} className="text-[#d4af37]" />
-                </div>
-                <div>
-                  <h1 className="font-cinzel font-bold text-[#3e0b0b] text-sm leading-none">LEX AI</h1>
-                  <p className="text-gray-400 text-[10px]">Asisten Hukum Indonesia</p>
-                </div>
-              </div>
-              {/* Desktop */}
-              <div className="hidden lg:block">
-                <h1 className="font-cinzel font-bold text-[#3e0b0b] text-base">Lex AI — Asisten Hukum Indonesia</h1>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                  <p className="text-[11px] text-gray-400">Online · Siap membantu</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {messages.length > 0 && (
-                <button
-                  onClick={handleClearChat}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-medium transition-colors"
-                >
-                  <Trash2 size={13} />
-                  <span className="hidden sm:inline">{t.clearChat}</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-5">
-
-            {/* Welcome Screen */}
-            {showWelcome && (
-              <div className="max-w-2xl mx-auto">
-                {/* Hero */}
-                <div className="text-center mb-8">
-                  <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#7a1c1c] to-[#4a0e0e] flex items-center justify-center shadow-lg relative">
-                    <Scale size={36} className="text-[#d4af37]" />
-                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-                      <span className="text-white text-[8px]">✓</span>
-                    </div>
-                  </div>
-                  <h2 className="font-cinzel font-bold text-[#3e0b0b] text-2xl mb-1">{t.welcomeTitle}</h2>
-                  <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">{t.welcomeDesc}</p>
-                </div>
-
-                {/* Capability pills */}
-                <div className="flex flex-wrap justify-center gap-2 mb-8">
-                  {[
-                    'Hukum Perdata', 'Hukum Pidana', 'Hukum Bisnis', 'Ketenagakerjaan',
-                    'Hukum Tanah', 'HKI', 'Hukum Acara', 'Tata Negara',
-                    'Siber & ITE', 'Perpajakan', 'Perlindungan Konsumen', 'Kepailitan',
-                  ].map((cap) => (
-                    <span key={cap} className="px-3 py-1 bg-white border border-gray-200 text-gray-600 text-xs rounded-full font-medium shadow-xs">
-                      {cap}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Category filter */}
-                <div className="mb-4">
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                    {categories.map((cat) => (
-                      <button
-                        key={cat.id}
-                        onClick={() => setSelectedCategory(cat.id)}
-                        className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                          selectedCategory === cat.id
-                            ? 'bg-[#7a1c1c] text-white shadow-sm'
-                            : 'bg-white text-gray-500 border border-gray-200 hover:border-[#7a1c1c]/30 hover:text-[#7a1c1c]'
-                        }`}
-                      >
-                        {cat.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Suggested prompts grid */}
-                <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">{t.suggestedTitle}</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {filteredPrompts.map((prompt, i) => {
-                      const Icon = prompt.icon;
-                      return (
-                        <button
-                          key={i}
-                          onClick={() => handleSend(prompt.prompt)}
-                          className="group flex items-start gap-3 p-3.5 bg-white border border-gray-100 hover:border-[#7a1c1c]/30 hover:shadow-sm rounded-xl text-left transition-all hover:bg-[#7a1c1c]/2"
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-[#7a1c1c]/10 group-hover:bg-[#7a1c1c]/15 flex items-center justify-center shrink-0 transition-colors">
-                            <Icon size={15} className="text-[#7a1c1c]" />
+          )}
+          {!opening && (messages.length > 0 || busy) && (
+            <div className="lex-transcript">
+              {messages.map((message, index) => (
+                <article key={message.id} className={`lex-message lex-enter ${message.role === 'user' ? 'lex-user' : ''}`}>
+                  {message.role === 'user'
+                    ? <p className="lex-user-bubble">{message.content}</p>
+                    : <>
+                        <span className="lex-mark lex-mark-small" aria-hidden="true"><Scale size={15} /></span>
+                        <div className="lex-answer">
+                          <div className="lex-answer-byline">Lex AI</div>
+                          {message.isError ? <p role="status" className="lex-error">{message.content}</p> : <MarkdownRenderer content={message.content} />}
+                          {message.partial && <p className="lex-partial">{id ? 'Jawaban belum lengkap.' : 'Response was interrupted.'}</p>}
+                          <div className="lex-message-actions">
+                            {!message.isError && <button type="button" className="lex-icon" onClick={() => void copyAnswer(message.content)} aria-label={t.copy} title={t.copy}><Copy size={15} /></button>}
+                            {index === messages.length - 1 && !busy && (message.isError || message.partial) && <button type="button" className="lex-text-action" onClick={retry}><RotateCcw size={14} />{t.retry}</button>}
                           </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-[#7a1c1c] mb-0.5">{prompt.label}</p>
-                            <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{prompt.prompt}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                        </div>
+                      </>}
+                </article>
+              ))}
+              {!busy && messages.at(-1)?.role === 'user' && <button type="button" className="lex-text-action" onClick={retry}><RotateCcw size={14} />{id ? 'Minta jawaban' : 'Ask for a response'}</button>}
+              {busy && <div className="lex-message lex-enter">
+                <span className="lex-mark lex-mark-small" aria-hidden="true"><Scale size={15} /></span>
+                <div className="lex-answer">
+                  <div className="lex-answer-byline">Lex AI</div>
+                  {streaming ? <MarkdownRenderer content={streaming} /> : <p className="lex-thinking" role="status">{id ? 'Menyiapkan jawaban…' : 'Preparing a response…'}</p>}
                 </div>
-              </div>
-            )}
-
-            {/* Messages */}
-            {messages.map((message) => (
-              <div key={message.id} className="max-w-3xl mx-auto w-full animate-fadeIn">
-                <ChatBubble message={message} onCopy={copyToClipboard} />
-              </div>
-            ))}
-
-            {/* Streaming message */}
-            {streamingContent && (
-              <div className="max-w-3xl mx-auto w-full animate-fadeIn">
-                <div className="flex gap-3">
-                  <div className="shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-[#7a1c1c] via-[#8c2222] to-[#5a1414] text-[#d4af37] border border-[#d4af37]/30 flex items-center justify-center shadow-xs mt-0.5">
-                    <Scale size={14} />
-                  </div>
-                  <div className="max-w-[85%] sm:max-w-[88%] lg:max-w-[92%] bg-white border border-gray-100/90 text-gray-800 rounded-2xl rounded-tl-xs px-4 sm:px-5 py-3.5 shadow-xs">
-                    <div className="text-sm">
-                      <MarkdownRenderer content={streamingContent} />
-                    </div>
-                    <span className="inline-block w-1.5 h-4 bg-[#7a1c1c] animate-pulse ml-0.5 align-middle rounded-full" />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Typing indicator */}
-            {isLoading && !streamingContent && (
-              <div className="max-w-3xl mx-auto w-full">
-                <TypingIndicator />
-              </div>
-            )}
-
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* ── Static Input Area ── */}
-          <div className="bg-white/95 backdrop-blur-md border-t border-gray-200/80 px-4 sm:px-6 py-3 shrink-0 z-20 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
-            <div className="max-w-3xl mx-auto">
-              <div className="relative flex items-end gap-2 bg-gray-50/90 hover:bg-gray-50 focus-within:bg-white border border-gray-200 focus-within:border-[#7a1c1c] focus-within:ring-2 focus-within:ring-[#7a1c1c]/10 rounded-2xl p-2 transition-all shadow-2xs">
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder={t.placeholder}
-                  rows={1}
-                  className="flex-1 resize-none bg-transparent px-3 py-2 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none leading-relaxed max-h-32 min-h-[40px]"
-                  style={{ maxHeight: '120px' }}
-                  disabled={isLoading}
-                />
-
-                <button
-                  onClick={() => handleSend()}
-                  disabled={!input.trim() || isLoading}
-                  aria-label="Send message"
-                  className="shrink-0 w-10 h-10 rounded-xl bg-[#7a1c1c] hover:bg-[#631414] active:bg-[#520f0f] text-white flex items-center justify-center transition-all shadow-xs disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  {isLoading ? (
-                    <RotateCcw size={16} className="animate-spin text-white" />
-                  ) : (
-                    <Send size={15} className="translate-x-0.5" />
-                  )}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between text-[10px] text-gray-400 mt-2 px-1">
-                <span className="truncate">{t.disclaimer}</span>
-                <span className="hidden sm:inline-block shrink-0 text-gray-300 ml-2">Tekan Enter ⏎ untuk kirim</span>
-              </div>
+              </div>}
             </div>
-          </div>
-        </main>
-      </div>
+          )}
+        </div>
 
-      {/* Bounce animation */}
-      <style jsx global>{`
-        @keyframes bounce {
-          0%, 60%, 100% { transform: translateY(0); }
-          30% { transform: translateY(-6px); }
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      `}</style>
+        <div className="lex-compose-wrap">
+          {jump && !opening && <button type="button" className="lex-jump" onClick={() => {
+            follow.current = true;
+            setJump(false);
+            const el = viewport.current;
+            el?.scrollTo({ top: el.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          }}><ArrowDown size={16} /><span className="sr-only">{t.jumpToLatest}</span></button>}
+          <form className="lex-compose" onSubmit={(event) => { event.preventDefault(); send(); }}>
+            <label htmlFor="lex-prompt" className="sr-only">{t.placeholder}</label>
+            <textarea id="lex-prompt" ref={composer} value={input} rows={1} onChange={(event) => setInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  send();
+                }
+              }}
+              placeholder={id ? 'Tulis pertanyaan untuk Lex AI…' : 'Ask Lex AI a question…'}
+              maxLength={MAX_QUESTION_LENGTH} disabled={!authReady || opening} />
+            {busy
+              ? <button type="button" className="lex-submit" onClick={stopGeneration} aria-label={t.stop} title={t.stop}><Square size={15} fill="currentColor" /></button>
+              : <button type="submit" className="lex-submit" disabled={!authReady || opening || !input.trim()} aria-label={t.send} title={t.send}><ArrowUp size={20} /></button>}
+          </form>
+
+          {welcome && <div className="lex-examples" aria-label={id ? 'Contoh pertanyaan' : 'Example questions'}>
+            {examples.map((prompt) => <button key={prompt.label} type="button" className="lex-chip" onClick={() => {
+              setInput(prompt.prompt);
+              composer.current?.focus();
+            }}><prompt.icon size={14} aria-hidden="true" />{prompt.label}</button>)}
+            <button type="button" aria-expanded={allExamples} className="lex-chip" onClick={() => setAllExamples(!allExamples)}>{allExamples ? (id ? 'Ringkas' : 'Show fewer') : (id ? 'Topik lain' : 'More topics')}</button>
+          </div>}
+
+          {storage === 'error' && <p className="lex-save-state" role="status">
+            <CloudOff size={15} aria-hidden="true" />
+            {syncUnavailable
+              ? (id ? 'Penyimpanan akun belum aktif. Chat ini hanya ada di tab ini.' : 'Account storage is not active. This chat only exists in this tab.')
+              : (id ? 'Belum tersimpan. Percakapan masih ada di tab ini.' : 'Not saved yet. This tab still has your conversation.')}
+            <button type="button" className="lex-text-action" onClick={() => void flushHistory()}>{t.retry}</button>
+          </p>}
+          {storage === 'saving' && <p className="lex-save-state" role="status">{id ? 'Menyimpan ke akun…' : 'Saving to your account…'}</p>}
+        </div>
+        <p className="lex-disclaimer">{id ? 'Untuk belajar, bukan nasihat hukum. Periksa rujukan dan hindari membagikan data sensitif.' : 'For learning, not legal advice. Verify references and avoid sharing sensitive information.'}
+          {account === null && <span> {id ? 'Chat tamu tidak disimpan.' : 'Guest chats aren’t saved.'}</span>}
+          {' '}<Link href="/privacy" className="lex-privacy-link">{id ? 'Privasi' : 'Privacy'}</Link>
+        </p>
+      </main>
+
+      <dialog ref={deletion} className="lex-confirm" onCancel={(event) => {
+        if (deleting) event.preventDefault();
+        else setDeleteTarget(null);
+      }} aria-labelledby="lex-delete-title">
+        {deleteTarget && <>
+          <h2 id="lex-delete-title">{id ? 'Hapus percakapan?' : 'Delete conversation?'}</h2>
+          <p>{deleteTarget.title}</p>
+          <p>{id ? 'Pesan di percakapan ini ikut terhapus dan tidak bisa dipulihkan.' : 'The messages in this conversation will be permanently deleted.'}</p>
+          <div className="flex justify-end gap-2 mt-5">
+            <button type="button" className="lex-chip" disabled={deleting} onClick={() => setDeleteTarget(null)}>{id ? 'Batal' : 'Cancel'}</button>
+            <button type="button" className="lex-new" disabled={deleting} onClick={() => void deleteChat()}>{deleting ? '…' : id ? 'Hapus' : 'Delete'}</button>
+          </div>
+        </>}
+      </dialog>
     </div>
   );
 }

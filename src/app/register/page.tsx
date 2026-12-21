@@ -130,22 +130,17 @@ export default function RegisterPage() {
 
   return (
     <div
-      className="min-h-screen w-full relative flex items-center justify-center lg:justify-between px-6 lg:px-20 py-10 overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, #3d0a0a 0%, #5e1111 40%, #7a1c1c 80%, #4a0e0e 100%)',
-      }}
+      className="min-h-screen w-full relative flex items-center justify-center lg:justify-between px-6 sm:px-12 lg:px-20 xl:px-28 py-10 overflow-hidden bg-[#240505]"
       suppressHydrationWarning
     >
       {/* Background */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden" suppressHydrationWarning>
         <div
-          className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-35"
+          className="absolute inset-0 bg-cover bg-center opacity-25 sepia-[.35]"
           style={{ backgroundImage: `url('/wallpapers/wallpaper-4.jpg')` }}
           suppressHydrationWarning
         />
-        <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-20 bg-gradient-to-l from-black/60 to-transparent" suppressHydrationWarning />
-        <div className="absolute -left-20 -bottom-20 w-96 h-96 bg-[#d4af37]/10 rounded-full blur-3xl" suppressHydrationWarning />
-        <div className="absolute right-20 top-20 w-80 h-80 bg-[#7a1c1c]/30 rounded-full blur-3xl" suppressHydrationWarning />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#240505] via-[#2d0606]/85 to-[#240505]/95" suppressHydrationWarning />
       </div>
 
       {/* Language Switcher */}
@@ -200,7 +195,7 @@ export default function RegisterPage() {
       </div>
 
       {/* Right Side — Register Card */}
-      <div className="relative z-10 w-full max-w-[420px] bg-white rounded-3xl shadow-2xl p-8 border border-white/20" suppressHydrationWarning>
+      <div className="relative z-10 w-full max-w-[440px] bg-[#faf7f2] rounded-[2px] shadow-2xl p-8 sm:p-10 border border-[#dfd5c6]" suppressHydrationWarning>
         {/* Mobile Logo */}
         <div className="mb-5 lg:hidden">
           <BrandLogo variant="horizontal" size="sm" href={null} />
@@ -360,9 +355,9 @@ export default function RegisterPage() {
           {/* Terms */}
           <p className="text-[11px] text-gray-400 leading-relaxed">
             {t.termsText}{' '}
-            <Link href="#" className="text-[#7a1c1c] hover:underline font-medium">{t.termsLink}</Link>
+            <Link href="/terms" className="text-[#7a1c1c] hover:underline font-medium">{t.termsLink}</Link>
             {' '}{t.andText}{' '}
-            <Link href="#" className="text-[#7a1c1c] hover:underline font-medium">{t.privacyLink}</Link>.
+            <Link href="/privacy" className="text-[#7a1c1c] hover:underline font-medium">{t.privacyLink}</Link>.
           </p>
 
           {/* Register button */}
@@ -370,7 +365,7 @@ export default function RegisterPage() {
             id="register-btn"
             type="submit"
             disabled={isPending}
-            className="w-full bg-[#7a1c1c] hover:bg-[#631414] active:bg-[#520f0f] text-white font-semibold py-3 rounded-xl transition-all shadow-md text-xs tracking-wider uppercase disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full bg-[#2d0606] hover:bg-[#4a0e0e] active:bg-[#240505] text-white font-semibold py-3 rounded-[2px] transition-all shadow-sm text-xs tracking-wider uppercase disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {isPending ? (
               <>
@@ -387,7 +382,7 @@ export default function RegisterPage() {
         <div className="mt-5 text-center">
           <span className="text-gray-400 text-xs">{t.alreadyHaveAccount} </span>
           <Link
-            href="/"
+            href="/login"
             id="signin-link"
             className="text-[#7a1c1c] text-xs font-semibold hover:underline transition-colors"
           >

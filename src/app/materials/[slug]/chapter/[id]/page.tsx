@@ -1,8 +1,9 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, notFound } from 'next/navigation';
+import { toast } from 'sonner';
 import {
   ArrowLeft,
   BookOpen,
@@ -46,6 +47,70 @@ function ChapterContent() {
   const nextChapter = chapters[chapterIndex + 1];
   const IconComponent = iconMap[currentModule.icon] || BookOpen;
 
+  const [isChapterDone, setIsChapterDone] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('rh_completed_chapters');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setIsChapterDone(parsed.includes(chapter.id));
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, [chapter.id]);
+
+  const toggleChapterComplete = () => {
+    try {
+      const saved = localStorage.getItem('rh_completed_chapters');
+      const list: string[] = saved ? JSON.parse(saved) : [];
+      const set = new Set(Array.isArray(list) ? list : []);
+      const next = !isChapterDone;
+      if (next) set.add(chapter.id);
+      else set.delete(chapter.id);
+      localStorage.setItem('rh_completed_chapters', JSON.stringify(Array.from(set)));
+      setIsChapterDone(next);
+      toast.success(
+        next
+          ? lang === 'id'
+            ? `Bab ${chapter.chapter_number} ditandai selesai!`
+            : `Chapter ${chapter.chapter_number} marked as completed!`
+          : lang === 'id'
+          ? 'Status selesai dibatalkan.'
+          : 'Completion status removed.'
+      );
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDownloadNotes = (assetName: string) => {
+    const textContent = buildRichChapterContent(
+      chapter.title,
+      chapter.description,
+      chapter.content_body,
+      currentModule.title,
+      lang
+    );
+    const blob = new Blob([`${chapter.title}\n\n${textContent}`], {
+      type: 'text/plain;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}-bab-${chapter.chapter_number}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(
+      lang === 'id' ? `Mengunduh ringkasan: ${assetName}` : `Downloading summary: ${assetName}`
+    );
+  };
+
   const downloadableAssets = lang === 'id' ? [
     { name: `Bab ${chapter.chapter_number} - ${chapter.title} (PDF)`, type: 'PDF', size: '1.2 MB', icon: FileText },
     { name: 'Ringkasan & Poin Kunci (PPT)', type: 'PPT', size: '850 KB', icon: FileText },
@@ -67,10 +132,10 @@ function ChapterContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef]">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917]">
       <Navbar />
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8">
         {/* Breadcrumb */}
         <Link
           href={`/materials/${slug}`}
@@ -179,31 +244,29 @@ function ChapterContent() {
           </aside>
 
           {/* Main Content */}
-          <div className="flex-1">
+          <div className="flex-1 space-y-6">
             {/* Chapter Header Banner */}
-            <div
-              className="relative rounded-2xl overflow-hidden mb-6"
-              style={{ background: 'linear-gradient(135deg, #4a0e0e 0%, #7a1c1c 100%)' }}
-            >
+            <div className="relative rounded-[2px] border border-white/10 overflow-hidden bg-[#2d0606]">
               <div
-                className="absolute inset-0 opacity-25 bg-cover bg-right"
+                className="absolute inset-0 opacity-20 bg-cover bg-right sepia-[.3]"
                 style={{ backgroundImage: `url('/wallpapers/wallpaper-1.jpg')` }}
               />
-              <div className="relative z-10 p-6">
-                <p className="text-[#d4af37] text-xs font-semibold tracking-widest uppercase mb-2">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#240505]/95 via-[#2d0606]/80 to-transparent" />
+              <div className="relative z-10 p-6 sm:p-8">
+                <p className="text-[#c9a648] text-[11px] font-semibold tracking-[0.2em] uppercase mb-2">
                   {currentModule.title.toUpperCase()}
                 </p>
-                <h1 className="text-white font-bold text-2xl md:text-3xl mb-2">
+                <h1 className="text-white font-serif font-semibold text-2xl md:text-3xl mb-2">
                   {t.chapter.chapter} {chapter.chapter_number} — {chapter.title}
                 </h1>
-                <p className="text-white/70 text-sm mb-4">{chapter.description}</p>
-                <div className="flex items-center gap-5">
-                  <div className="flex items-center gap-1.5 text-white/70 text-xs">
-                    <BookOpen size={13} />
+                <p className="text-white/75 text-sm mb-4 max-w-3xl leading-relaxed">{chapter.description}</p>
+                <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-white/10">
+                  <div className="flex items-center gap-1.5 text-white/75 text-xs">
+                    <BookOpen size={13} className="text-[#c9a648]" />
                     <span>{t.chapter.chapter} {chapter.chapter_number} {t.chapter.of} {chapters.length}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-white/70 text-xs">
-                    <Clock size={13} />
+                  <div className="flex items-center gap-1.5 text-white/75 text-xs">
+                    <Clock size={13} className="text-[#c9a648]" />
                     <span>{lang === 'id' ? 'Estimasi waktu' : 'Estimated time'}: {chapter.duration}</span>
                   </div>
                 </div>
@@ -211,24 +274,50 @@ function ChapterContent() {
             </div>
 
             <div className="flex flex-col lg:flex-row gap-6">
-              {/* Left Column (Introduction text + Video player) */}
+              {/* Left Column */}
               <div className="flex-1 space-y-6">
-                {/* Introduction Text Card */}
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                    <h3 className="font-serif font-bold text-gray-900 text-base flex items-center gap-2">
-                      <FileText size={18} className="text-[#7a1c1c]" />
-                      <span>{lang === 'id' ? 'Pengantar' : 'Introduction'}</span>
+                {/* Main Text Card */}
+                <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-8 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#dfd5c6] flex-wrap gap-3">
+                    <h3 className="font-serif font-semibold text-[#240505] text-base flex items-center gap-2">
+                      <FileText size={17} className="text-[#7a1c1c]" />
+                      <span>{lang === 'id' ? 'Pengantar & Pembahasan' : 'Introduction & Explanation'}</span>
                     </h3>
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-gray-400 text-xs">{t.quiz.yourProgress}</span>
-                      <div className="w-20 h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full w-0 bg-[#7a1c1c] rounded-full" />
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-20 h-1.5 bg-[#efe8dc] overflow-hidden">
+                          <div
+                            className="h-full bg-[#2d0606] transition-all"
+                            style={{ width: isChapterDone ? '100%' : '0%' }}
+                          />
+                        </div>
+                        <span className="text-[#240505] text-xs font-semibold">
+                          {isChapterDone ? '100%' : '0%'}
+                        </span>
                       </div>
-                      <span className="text-gray-600 text-xs font-semibold">0%</span>
+                      <button
+                        type="button"
+                        onClick={toggleChapterComplete}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-xs font-semibold transition-colors cursor-pointer ${
+                          isChapterDone
+                            ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                            : 'bg-[var(--oxblood)] text-white hover:bg-[var(--burgundy)]'
+                        }`}
+                      >
+                        <CheckCircle2 size={13} />
+                        <span>
+                          {isChapterDone
+                            ? lang === 'id'
+                              ? 'Selesai'
+                              : 'Completed'
+                            : lang === 'id'
+                            ? 'Tandai Selesai'
+                            : 'Mark Complete'}
+                        </span>
+                      </button>
                     </div>
                   </div>
-                  
+
                   <MaterialContent
                     body={buildRichChapterContent(
                       chapter.title,
@@ -240,22 +329,22 @@ function ChapterContent() {
                   />
                 </div>
 
-                {/* Key Takeaways & Chapter Summary (Text-only per specification) */}
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-4">
-                  <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
-                    <FileText size={18} className="text-[#7a1c1c]" />
-                    <h3 className="font-serif font-bold text-gray-900 text-base">
+                {/* Key Takeaways & Chapter Summary */}
+                <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-8 space-y-4">
+                  <div className="flex items-center gap-2 border-b border-[#dfd5c6] pb-3">
+                    <FileText size={17} className="text-[#7a1c1c]" />
+                    <h3 className="font-serif font-semibold text-[#240505] text-base">
                       {lang === 'id' ? 'Ringkasan & Poin Kunci' : 'Key Takeaways & Chapter Summary'}
                     </h3>
                   </div>
                   <p className="text-sm text-gray-600 leading-relaxed">
                     {chapter.description}
                   </p>
-                  <div className="bg-[#faf8f5] rounded-xl p-4 space-y-2">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#7a1c1c]">
+                  <div className="bg-[#faf7f2] border border-[#dfd5c6] rounded-[2px] p-5 space-y-2.5">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7a1c1c]">
                       {lang === 'id' ? 'Poin Penting untuk Diingat' : 'Key Points to Remember'}
                     </div>
-                    <ul className="space-y-1.5 text-sm text-gray-700">
+                    <ul className="space-y-2 text-sm text-gray-700">
                       {learningObjectives.map((obj, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <CheckCircle2 size={15} className="text-[#7a1c1c] mt-0.5 shrink-0" />
@@ -267,13 +356,13 @@ function ChapterContent() {
                 </div>
               </div>
 
-              {/* Right Column (Learning Objectives + Materials + Navigation) */}
+              {/* Right Column */}
               <div className="lg:w-80 space-y-5">
                 {/* Learning Objectives */}
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <FileText size={16} className="text-[#7a1c1c]" />
-                    <h3 className="font-serif font-bold text-gray-900 text-sm">
+                <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5 space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#dfd5c6] pb-2.5">
+                    <FileText size={15} className="text-[#7a1c1c]" />
+                    <h3 className="font-serif font-semibold text-[#240505] text-sm">
                       {lang === 'id' ? 'Tujuan Pembelajaran' : 'Learning Objectives'}
                     </h3>
                   </div>
@@ -291,52 +380,50 @@ function ChapterContent() {
                 </div>
 
                 {/* Downloadable Materials */}
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <BookOpen size={16} className="text-[#7a1c1c]" />
-                    <h3 className="font-serif font-bold text-gray-900 text-sm">
-                      {lang === 'id' ? 'Materi Pembelajaran' : 'Materials'}
+                <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5 space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#dfd5c6] pb-2.5">
+                    <BookOpen size={15} className="text-[#7a1c1c]" />
+                    <h3 className="font-serif font-semibold text-[#240505] text-sm">
+                      {lang === 'id' ? 'Materi Pendukung' : 'Materials'}
                     </h3>
                   </div>
-                  <div className="space-y-2.5 pt-1">
+                  <div className="space-y-2 pt-1">
                     {downloadableAssets.map((asset) => (
                       <div
                         key={asset.name}
-                        className="flex items-center justify-between p-2.5 rounded-xl hover:bg-gray-50 border border-gray-100 transition-colors"
+                        className="flex items-center justify-between p-2.5 rounded-[2px] hover:bg-[#faf7f2] border border-[#dfd5c6] transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                              asset.type === 'PDF' ? 'bg-red-50 text-red-600' : asset.type === 'PPT' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'
-                            }`}
-                          >
+                          <div className="w-8 h-8 rounded-[2px] bg-[#2d0606] text-[#c9a648] flex items-center justify-center shrink-0">
                             <span className="text-[10px] font-bold">{asset.type}</span>
                           </div>
                           <div className="min-w-0">
-                            <p className="text-gray-800 text-xs font-semibold truncate">{asset.name}</p>
-                            <p className="text-gray-400 text-[10px]">{lang === 'id' ? 'Unduh' : 'Download'} • {asset.size}</p>
+                            <p className="text-[#240505] text-xs font-semibold truncate">{asset.name}</p>
+                            <p className="text-gray-500 text-[10px]">{lang === 'id' ? 'Unduh' : 'Download'} • {asset.size}</p>
                           </div>
                         </div>
                         <button
-                          className="text-gray-400 hover:text-[#7a1c1c] transition-colors p-1"
-                          title="Download Asset"
+                          type="button"
+                          onClick={() => handleDownloadNotes(asset.name)}
+                          className="text-gray-500 hover:text-[#7a1c1c] transition-colors p-1 cursor-pointer"
+                          title={lang === 'id' ? 'Unduh Ringkasan Bab' : 'Download Chapter Notes'}
                         >
-                          <Download size={15} />
+                          <Download size={14} />
                         </button>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Action Buttons (matches reference/7.jpg under Materials) */}
-                <div className="flex items-center gap-3 pt-2">
+                {/* Action Buttons */}
+                <div className="flex items-center gap-3 pt-1">
                   {prevChapter ? (
                     <Link
                       href={`/materials/${slug}/chapter/${prevChapter.id}`}
-                      className="flex-1 flex items-center justify-center gap-1.5 border border-[#7a1c1c] text-[#7a1c1c] hover:bg-[#7a1c1c]/5 font-semibold py-2.5 px-3 rounded-xl text-xs transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 border border-[#2d0606] text-[#2d0606] hover:bg-[#2d0606]/5 font-semibold py-2.5 px-3 rounded-[2px] text-xs transition-colors"
                     >
                       <ChevronLeft size={14} />
-                      <span>{lang === 'id' ? 'Bab Sebelumnya' : 'Previous Chapter'}</span>
+                      <span>{lang === 'id' ? 'Sebelumnya' : 'Previous'}</span>
                     </Link>
                   ) : (
                     <div className="flex-1" />
@@ -345,17 +432,17 @@ function ChapterContent() {
                   {nextChapter ? (
                     <Link
                       href={`/materials/${slug}/chapter/${nextChapter.id}`}
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-semibold py-2.5 px-3 rounded-xl text-xs transition-colors shadow-xs"
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-[#2d0606] hover:bg-[#4a0e0e] text-white font-semibold py-2.5 px-3 rounded-[2px] text-xs transition-colors"
                     >
-                      <span>{lang === 'id' ? 'Bab Selanjutnya' : 'Next Chapter'}</span>
+                      <span>{lang === 'id' ? 'Selanjutnya' : 'Next'}</span>
                       <ChevronRight size={14} />
                     </Link>
                   ) : (
                     <Link
                       href={`/materials/${slug}`}
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-green-700 hover:bg-green-800 text-white font-semibold py-2.5 px-3 rounded-xl text-xs transition-colors shadow-xs"
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 px-3 rounded-[2px] text-xs transition-colors"
                     >
-                      <span>{lang === 'id' ? 'Selesaikan Modul' : 'Complete Module'}</span>
+                      <span>{lang === 'id' ? 'Selesai' : 'Complete'}</span>
                       <CheckCircle2 size={14} />
                     </Link>
                   )}
@@ -371,7 +458,7 @@ function ChapterContent() {
 
 export default function ChapterPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f9f5ef]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#faf7f2]" />}>
       <ChapterContent />
     </Suspense>
   );

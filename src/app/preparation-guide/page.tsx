@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import PageHeader from '@/components/PageHeader';
+import { toast } from 'sonner';
 import { useLanguage } from '@/lib/LanguageContext';
 import {
   BookOpen,
   CheckCircle2,
-  Crown,
   Lightbulb,
   Scale,
   ArrowRight,
@@ -143,51 +144,54 @@ export default function PreparationGuidePage() {
   }, []);
 
   const toggleComplete = (id: string) => {
-    const next = { ...completedGuides, [id]: !completedGuides[id] };
+    const nextState = !completedGuides[id];
+    const next = { ...completedGuides, [id]: nextState };
     setCompletedGuides(next);
     try {
       localStorage.setItem('rh_prep_guides_completed', JSON.stringify(next));
     } catch {
       // ignore
     }
+    toast.success(
+      nextState
+        ? isId
+          ? 'Panduan Persiapan ditandai selesai. Try Out terkait telah terbuka!'
+          : 'Preparation Guide marked as completed. Related Try Out is unlocked!'
+        : isId
+        ? 'Status selesai dibatalkan.'
+        : 'Completion status cleared.'
+    );
   };
 
   const activeGuide = PREP_GUIDES.find((g) => g.id === selectedId) || PREP_GUIDES[0];
   const isCompleted = !!completedGuides[activeGuide.id];
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] flex flex-col">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-[1200px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#9a7b1c] text-xs font-semibold">
-              <Crown size={14} />
-              <span>{isId ? 'Fitur Premium • Persiapan Try Out' : 'Premium Feature • Try Out Prep'}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900">
-              {isId ? 'Panduan Persiapan (Preparation Guide)' : 'Preparation Guide'}
-            </h1>
-            <p className="text-sm text-gray-600">
-              {isId
-                ? 'Pelajari ringkasan konsep kunci sebelum membuka akses Try Out.'
-                : 'Review key legal concepts and study tips before unlocking your Try Out.'}
-            </p>
-          </div>
-
+      <PageHeader
+        eyebrow={isId ? 'Fitur Premium • Persiapan Try Out' : 'Premium Feature • Try Out Prep'}
+        title={isId ? 'Panduan Persiapan (Preparation Guide)' : 'Preparation Guide'}
+        subtitle={
+          isId
+            ? 'Pelajari ringkasan konsep kunci, asas hukum, dan contoh soal sebelum membuka akses Try Out.'
+            : 'Review key legal concepts, principles, and study tips before unlocking your Try Out.'
+        }
+        action={
           <Link
             href="/tryout"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#7a1c1c] text-white text-sm font-semibold hover:bg-[#661616] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-[#faf7f2] text-[#240505] text-xs uppercase tracking-wider font-semibold hover:bg-[#ece2d0] transition-colors"
           >
             <span>{isId ? 'Ke Halaman Try Out' : 'Go to Try Out'}</span>
-            <ArrowRight size={16} />
+            <ArrowRight size={15} />
           </Link>
-        </div>
+        }
+      />
 
+      <main className="flex-1 w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-10 space-y-8">
         {/* Guide Selector */}
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-px bg-[#dfd5c6] border border-[#dfd5c6]">
           {PREP_GUIDES.map((g) => {
             const done = !!completedGuides[g.id];
             const active = g.id === selectedId;
@@ -195,24 +199,22 @@ export default function PreparationGuidePage() {
               <button
                 key={g.id}
                 onClick={() => setSelectedId(g.id)}
-                className={`text-left p-5 rounded-2xl border transition-all flex items-start justify-between gap-4 ${
-                  active
-                    ? 'bg-white border-[#7a1c1c] shadow-sm ring-1 ring-[#7a1c1c]/20'
-                    : 'bg-white/70 border-gray-200 hover:bg-white'
+                className={`text-left p-6 transition-colors flex items-start justify-between gap-4 cursor-pointer ${
+                  active ? 'bg-white border-l-4 border-l-[#7a1c1c]' : 'bg-[#fcfaf6] hover:bg-white'
                 }`}
               >
                 <div className="space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#7a1c1c]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7a1c1c]">
                     {g.tryOutNumber}
                   </span>
-                  <h2 className="text-base font-serif font-bold text-gray-900">
+                  <h2 className="text-lg font-serif font-semibold text-[#240505]">
                     {isId ? g.titleId : g.titleEn}
                   </h2>
                   <p className="text-xs text-gray-500">{isId ? g.chaptersId : g.chaptersEn}</p>
                 </div>
                 {done && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold shrink-0">
-                    <CheckCircle2 size={14} />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0">
+                    <CheckCircle2 size={13} />
                     {isId ? 'Selesai' : 'Done'}
                   </span>
                 )}
@@ -222,10 +224,10 @@ export default function PreparationGuidePage() {
         </div>
 
         {/* Active Guide Content */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 shadow-xs space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6">
+        <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-10 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#dfd5c6] pb-6">
             <div>
-              <h2 className="text-2xl font-serif font-bold text-gray-900">
+              <h2 className="text-2xl font-serif font-semibold text-[#240505]">
                 {isId ? activeGuide.titleId : activeGuide.titleEn}
               </h2>
               <p className="text-sm text-gray-500 mt-1">
@@ -235,13 +237,13 @@ export default function PreparationGuidePage() {
 
             <button
               onClick={() => toggleComplete(activeGuide.id)}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer ${
                 isCompleted
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  : 'bg-[#7a1c1c] text-white hover:bg-[#661616]'
+                  ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                  : 'bg-[#2d0606] text-white hover:bg-[#4a0e0e]'
               }`}
             >
-              <BookmarkCheck size={16} />
+              <BookmarkCheck size={15} />
               <span>
                 {isCompleted
                   ? isId
@@ -257,13 +259,13 @@ export default function PreparationGuidePage() {
           <div className="grid md:grid-cols-2 gap-6">
             {/* Important Topics */}
             <div className="space-y-3">
-              <h3 className="flex items-center gap-2 text-base font-serif font-bold text-gray-900">
-                <BookOpen size={18} className="text-[#7a1c1c]" />
+              <h3 className="flex items-center gap-2 text-base font-serif font-semibold text-[#240505]">
+                <BookOpen size={17} className="text-[#7a1c1c]" />
                 <span>{isId ? 'Topik Penting' : 'Important Topics'}</span>
               </h3>
               <ul className="space-y-2 text-sm text-gray-700">
                 {activeGuide.topics.map((t, i) => (
-                  <li key={i} className="flex items-start gap-2 bg-[#faf8f5] p-3 rounded-xl">
+                  <li key={i} className="flex items-start gap-2.5 bg-[#faf7f2] border border-[#dfd5c6] p-3.5 rounded-[2px]">
                     <span className="text-[#7a1c1c] font-bold">{i + 1}.</span>
                     <span>{isId ? t.id : t.en}</span>
                   </li>
@@ -273,14 +275,14 @@ export default function PreparationGuidePage() {
 
             {/* Legal Terminology & Concepts */}
             <div className="space-y-3">
-              <h3 className="flex items-center gap-2 text-base font-serif font-bold text-gray-900">
-                <Scale size={18} className="text-[#7a1c1c]" />
+              <h3 className="flex items-center gap-2 text-base font-serif font-semibold text-[#240505]">
+                <Scale size={17} className="text-[#7a1c1c]" />
                 <span>{isId ? 'Konsep & Terminologi Hukum' : 'Key Legal Concepts & Terminology'}</span>
               </h3>
               <div className="space-y-2.5">
                 {activeGuide.concepts.map((c) => (
-                  <div key={c.term} className="bg-[#faf8f5] p-3.5 rounded-xl space-y-1">
-                    <div className="text-sm font-bold text-gray-900">{c.term}</div>
+                  <div key={c.term} className="bg-[#faf7f2] border border-[#dfd5c6] p-4 rounded-[2px] space-y-1">
+                    <div className="text-sm font-serif font-semibold text-[#240505]">{c.term}</div>
                     <p className="text-xs text-gray-600 leading-relaxed">
                       {isId ? c.defId : c.defEn}
                     </p>
@@ -291,15 +293,15 @@ export default function PreparationGuidePage() {
           </div>
 
           {/* Principles & Foundations */}
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-6 border-t border-[#dfd5c6] pt-6">
             <div className="space-y-3">
-              <h3 className="text-base font-serif font-bold text-gray-900">
+              <h3 className="text-base font-serif font-semibold text-[#240505]">
                 {isId ? 'Asas Hukum Relevan' : 'Relevant Legal Principles'}
               </h3>
               <ul className="space-y-2 text-sm text-gray-700">
                 {activeGuide.principles.map((p, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-[#d4af37] font-bold">•</span>
+                    <span className="text-[#c9a648] font-bold">—</span>
                     <span>{isId ? p.id : p.en}</span>
                   </li>
                 ))}
@@ -307,13 +309,13 @@ export default function PreparationGuidePage() {
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-base font-serif font-bold text-gray-900">
+              <h3 className="text-base font-serif font-semibold text-[#240505]">
                 {isId ? 'Dasar Hukum yang Berlaku' : 'Applicable Legal Foundations'}
               </h3>
               <ul className="space-y-2 text-sm text-gray-700">
                 {activeGuide.foundations.map((f, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-[#7a1c1c] font-bold">•</span>
+                    <span className="text-[#7a1c1c] font-bold">—</span>
                     <span>{f}</span>
                   </li>
                 ))}
@@ -322,29 +324,29 @@ export default function PreparationGuidePage() {
           </div>
 
           {/* Example Question Type & Tips */}
-          <div className="grid md:grid-cols-2 gap-6 pt-2">
-            <div className="bg-amber-50/70 border border-amber-200/70 rounded-2xl p-5 space-y-2">
-              <div className="flex items-center gap-2 text-amber-900 font-semibold text-sm">
-                <FileQuestion size={16} />
+          <div className="grid md:grid-cols-2 gap-px bg-[#dfd5c6] border border-[#dfd5c6]">
+            <div className="bg-[#faf7f2] p-6 space-y-2">
+              <div className="flex items-center gap-2 text-[#7a1c1c] font-semibold text-xs uppercase tracking-wider">
+                <FileQuestion size={15} />
                 <span>{isId ? 'Contoh Tipe Soal' : 'Example Question Type'}</span>
               </div>
-              <p className="text-sm text-amber-950">
+              <p className="text-sm text-[#240505] font-medium">
                 {isId ? activeGuide.questionExample.questionId : activeGuide.questionExample.questionEn}
               </p>
-              <p className="text-xs text-amber-800">
+              <p className="text-xs text-gray-600 leading-relaxed">
                 {isId ? activeGuide.questionExample.tipId : activeGuide.questionExample.tipEn}
               </p>
             </div>
 
-            <div className="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-5 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-900 font-semibold text-sm">
-                <Lightbulb size={16} />
+            <div className="bg-[#fcfaf6] p-6 space-y-2">
+              <div className="flex items-center gap-2 text-[#240505] font-semibold text-xs uppercase tracking-wider">
+                <Lightbulb size={15} className="text-[#c9a648]" />
                 <span>{isId ? 'Rekomendasi & Tips Belajar' : 'Study Recommendations & Tips'}</span>
               </div>
-              <ul className="space-y-1.5 text-xs text-emerald-950">
+              <ul className="space-y-1.5 text-xs text-gray-700 leading-relaxed">
                 {activeGuide.tips.map((tip, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span>•</span>
+                    <span className="text-[#7a1c1c]">•</span>
                     <span>{isId ? tip.id : tip.en}</span>
                   </li>
                 ))}

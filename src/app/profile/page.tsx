@@ -22,7 +22,7 @@ import { logout } from '@/app/auth/actions';
 import { useLanguage } from '@/lib/LanguageContext';
 
 export default function ProfilePage() {
-  const { lang, t } = useLanguage();
+  const { lang } = useLanguage();
   const { displayName, initials, email, university, major, learningGoal, loading } = useUser();
 
   const text = {
@@ -81,36 +81,37 @@ export default function ProfilePage() {
   }[lang];
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef]">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917]">
       <Navbar />
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Left Mini Sidebar */}
           <aside className="lg:w-56 shrink-0">
-            <nav className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs p-2">
+            <nav className="bg-white rounded-[2px] border border-[#dfd5c6] overflow-hidden  p-2">
               <div className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
                 <Link
                   href="/profile"
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#7a1c1c]/10 text-[#7a1c1c] transition-colors whitespace-nowrap"
+                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[2px] text-xs font-semibold bg-[#7a1c1c]/10 text-[#7a1c1c] transition-colors whitespace-nowrap"
                 >
                   <User size={15} />
                   <span>{text.profile}</span>
                 </Link>
                 <Link
                   href="/settings"
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
+                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[2px] text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
                 >
                   <Settings size={15} />
                   <span>{text.accountSettings}</span>
                 </Link>
-                <Link
-                  href="/"
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-red-600 transition-colors whitespace-nowrap"
+                <button
+                  type="button"
+                  onClick={() => logout()}
+                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[2px] text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-red-600 transition-colors whitespace-nowrap w-full text-left cursor-pointer"
                 >
                   <LogOut size={15} />
                   <span>{text.logOut}</span>
-                </Link>
+                </button>
               </div>
             </nav>
           </aside>
@@ -119,7 +120,7 @@ export default function ProfilePage() {
           <div className="flex-1 space-y-6">
             {/* Profile Banner */}
             <div
-              className="rounded-2xl p-6 md:p-8 flex items-center gap-6 relative overflow-hidden shadow-sm"
+              className="rounded-[2px] p-6 md:p-8 flex items-center gap-6 relative overflow-hidden shadow-sm"
               style={{
                 background: 'linear-gradient(135deg, #420b0b 0%, #681414 40%, #7a1c1c 80%, #520f0f 100%)',
               }}
@@ -148,7 +149,7 @@ export default function ProfilePage() {
             {/* Personal Information Section */}
             <div className="space-y-3">
               <h2 className="font-serif font-bold text-lg text-gray-900">{text.personalInfo}</h2>
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 flex flex-col xl:flex-row gap-8 justify-between items-start">
+              <div className="bg-white rounded-[2px] border border-[#dfd5c6]  p-6 flex flex-col xl:flex-row gap-8 justify-between items-start">
                 {/* 2-Column Info Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5 flex-1 w-full">
                   {/* Name */}
@@ -210,10 +211,10 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Right Action Buttons */}
-                <div className="flex flex-col gap-2.5 w-full xl:w-56 shrink-0 pt-2 xl:pt-0 border-t xl:border-t-0 border-gray-100">
+                <div className="flex flex-col gap-2.5 w-full xl:w-56 shrink-0 pt-2 xl:pt-0 border-t xl:border-t-0 border-[#dfd5c6]">
                   <Link
                     href="/settings"
-                    className="w-full flex items-center justify-center gap-2 bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-xs cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-semibold py-2.5 px-4 rounded-[2px] text-xs transition-colors  cursor-pointer"
                   >
                     <Pencil size={14} />
                     <span>{text.editProfile}</span>
@@ -221,7 +222,7 @@ export default function ProfilePage() {
 
                   <Link
                     href="/settings"
-                    className="w-full flex items-center justify-center gap-2 border border-[#7a1c1c] text-[#7a1c1c] hover:bg-[#7a1c1c]/5 font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors"
+                    className="w-full flex items-center justify-center gap-2 border border-[#7a1c1c] text-[#7a1c1c] hover:bg-[#7a1c1c]/5 font-semibold py-2.5 px-4 rounded-[2px] text-xs transition-colors"
                   >
                     <Settings size={14} />
                     <span>{text.accountSettings}</span>
@@ -229,7 +230,7 @@ export default function ProfilePage() {
 
                   <button
                     onClick={() => logout()}
-                    className="w-full flex items-center justify-center gap-2 border border-[#7a1c1c] text-[#7a1c1c] hover:bg-red-50 font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors"
+                    className="w-full flex items-center justify-center gap-2 border border-[#7a1c1c] text-[#7a1c1c] hover:bg-red-50 font-semibold py-2.5 px-4 rounded-[2px] text-xs transition-colors"
                   >
                     <LogOut size={14} />
                     <span>{text.logOut}</span>
@@ -243,9 +244,9 @@ export default function ProfilePage() {
               <h2 className="font-serif font-bold text-lg text-gray-900">{text.accountInfo}</h2>
 
               {/* 5-Day Free Trial Bar */}
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-white rounded-[2px] border border-[#dfd5c6]  p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 bg-[#8c6b53] rounded-full flex items-center justify-center text-white shrink-0 shadow-xs">
+                  <div className="w-10 h-10 bg-[#8c6b53] rounded-full flex items-center justify-center text-white shrink-0 ">
                     <Shield size={18} />
                   </div>
                   <div>
@@ -255,7 +256,7 @@ export default function ProfilePage() {
                 </div>
                 <Link
                   href="/subscription"
-                  className="shrink-0 bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-semibold px-4 py-2 rounded-xl text-xs transition-colors"
+                  className="shrink-0 bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-semibold px-4 py-2 rounded-[2px] text-xs transition-colors"
                 >
                   {text.upgradePlan}
                 </Link>
@@ -265,7 +266,7 @@ export default function ProfilePage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Link
                   href="/progress"
-                  className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 flex items-center justify-between gap-3 hover:border-[#7a1c1c]/20 hover:bg-[#7a1c1c]/5 transition-all group"
+                  className="bg-white rounded-[2px] border border-[#dfd5c6]  p-4 flex items-center justify-between gap-3 hover:border-[#7a1c1c]/20 hover:bg-[#7a1c1c]/5 transition-all group"
                 >
                   <div className="flex items-center gap-3">
                     <BookOpen size={18} className="text-[#7a1c1c] shrink-0" />
@@ -279,7 +280,7 @@ export default function ProfilePage() {
 
                 <Link
                   href="/progress"
-                  className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 flex items-center justify-between gap-3 hover:border-[#7a1c1c]/20 hover:bg-[#7a1c1c]/5 transition-all group"
+                  className="bg-white rounded-[2px] border border-[#dfd5c6]  p-4 flex items-center justify-between gap-3 hover:border-[#7a1c1c]/20 hover:bg-[#7a1c1c]/5 transition-all group"
                 >
                   <div className="flex items-center gap-3">
                     <BarChart2 size={18} className="text-[#7a1c1c] shrink-0" />
@@ -293,7 +294,7 @@ export default function ProfilePage() {
 
                 <Link
                   href="/help"
-                  className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 flex items-center justify-between gap-3 hover:border-[#7a1c1c]/20 hover:bg-[#7a1c1c]/5 transition-all group"
+                  className="bg-white rounded-[2px] border border-[#dfd5c6]  p-4 flex items-center justify-between gap-3 hover:border-[#7a1c1c]/20 hover:bg-[#7a1c1c]/5 transition-all group"
                 >
                   <div className="flex items-center gap-3">
                     <HelpCircle size={18} className="text-[#7a1c1c] shrink-0" />

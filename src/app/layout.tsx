@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Poppins, Playfair_Display, Cinzel } from "next/font/google";
+import { Inter, Poppins, Playfair_Display, Cinzel, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/LanguageContext";
+import EditorialToaster from "@/components/EditorialToaster";
+import CommandSearch from "@/components/CommandSearch";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -13,6 +15,14 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-poppins",
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
@@ -31,12 +41,13 @@ const cinzel = Cinzel({
 });
 
 export const metadata: Metadata = {
-  title: "Ruang Hukum — Learn Law. Understand More.",
-  description: "Ruang Hukum adalah platform belajar hukum interaktif untuk mahasiswa hukum dan pemula. Akses materi hukum terstruktur, kuis interaktif, dan konten dari para ahli.",
-  keywords: ["hukum", "belajar hukum", "mahasiswa hukum", "ilmu hukum", "ruang hukum"],
+  title: "Ruang Hukum — Pelajari Hukum. Pahami Lebih Jauh.",
+  description:
+    "Ruang Hukum adalah platform pendidikan hukum editorial untuk mahasiswa hukum dan masyarakat umum. Akses materi hukum terstruktur, evaluasi interaktif, dan asisten hukum Lex AI.",
+  keywords: ["hukum", "belajar hukum", "mahasiswa hukum", "ilmu hukum", "ruang hukum", "lex ai"],
   openGraph: {
-    title: "Ruang Hukum — Learn Law. Understand More.",
-    description: "Platform edukasi hukum interaktif untuk mahasiswa dan pemula.",
+    title: "Ruang Hukum — Pelajari Hukum. Pahami Lebih Jauh.",
+    description: "Platform pendidikan hukum editorial untuk mahasiswa hukum dan pemula.",
     type: "website",
   },
 };
@@ -47,11 +58,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Suppress unhandled errors and rejections from third-party browser extensions
-            (such as Bitdefender: TypeError: Cannot read properties of undefined reading 'M_ID'
-            from chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js)
             and strip injected DOM attributes (bis_skin_checked) before React hydrates. */}
         <script
           dangerouslySetInnerHTML={{
@@ -59,9 +68,14 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${poppins.variable} ${playfair.variable} ${cinzel.variable} antialiased`} suppressHydrationWarning>
+      <body
+        className={`${inter.variable} ${poppins.variable} ${cormorant.variable} ${playfair.variable} ${cinzel.variable} antialiased`}
+        suppressHydrationWarning
+      >
         <LanguageProvider>
           {children}
+          <CommandSearch />
+          <EditorialToaster />
         </LanguageProvider>
       </body>
     </html>

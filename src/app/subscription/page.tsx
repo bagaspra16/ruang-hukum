@@ -16,9 +16,10 @@ import {
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { useLanguage } from '@/lib/LanguageContext';
+import { toast } from 'sonner';
 
 export default function SubscriptionPage() {
-  const { lang, t } = useLanguage();
+  const { lang } = useLanguage();
 
   const daysRemaining = 4;
   const trialEndDate = lang === 'en' ? '16 Apr 2025' : '16 Apr 2025';
@@ -155,23 +156,18 @@ export default function SubscriptionPage() {
   }[lang];
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef]">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917]">
       <Navbar />
 
       {/* Hero Banner */}
-      <div
-        className="relative overflow-hidden"
-        style={{
-          background: 'linear-gradient(135deg, #4a0e0e 0%, #7a1c1c 100%)',
-        }}
-      >
+      <div className="relative overflow-hidden bg-[#2d0606] border-b border-white/10">
         <div
           className="absolute inset-0 opacity-25 bg-cover bg-center"
           style={{
             backgroundImage: `url('/wallpapers/wallpaper-4.jpg')`,
           }}
         />
-        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex items-center gap-6">
+        <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-10 sm:py-12 flex items-center gap-6">
           <div className="w-16 h-16 rounded-full border-2 border-white/30 flex items-center justify-center shrink-0">
             <Crown size={32} className="text-white" />
           </div>
@@ -189,131 +185,138 @@ export default function SubscriptionPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-10">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Main Content */}
           <div className="flex-1 space-y-8">
             {/* Trial Status Banner */}
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-center justify-between gap-4 flex-wrap">
+            <div className="bg-[#f5efe6] border border-[#dfd5c6] rounded-[2px] p-5 sm:p-6 flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
-                  <Gift size={20} className="text-amber-600" />
+                <div className="w-10 h-10 bg-[#2d0606] rounded-[2px] flex items-center justify-center shrink-0">
+                  <Gift size={18} className="text-[#c9a648]" />
                 </div>
                 <div>
-                  <h3 className="font-serif font-bold text-gray-900">{content.trialTitle}</h3>
-                  <p className="text-gray-600 text-sm">{content.trialDesc}</p>
+                  <h3 className="font-serif font-semibold text-[#240505] text-base">{content.trialTitle}</h3>
+                  <p className="text-gray-600 text-xs sm:text-sm">{content.trialDesc}</p>
                 </div>
               </div>
               <Link
                 href="#plans"
-                className="shrink-0 bg-[#7a1c1c] text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-[#6b1414] transition-colors text-sm flex items-center gap-2"
+                className="shrink-0 bg-[#2d0606] text-white font-semibold px-5 py-2.5 rounded-[2px] hover:bg-[#4a0e0e] transition-colors text-xs uppercase tracking-wider flex items-center gap-2"
               >
                 {content.viewTrial} <ArrowRight size={14} />
               </Link>
             </div>
 
             {/* Plans */}
-            <div id="plans">
-              <h2 className="font-serif font-bold text-2xl text-gray-900 mb-1">{content.choosePlan}</h2>
-              <p className="text-gray-500 mb-6">{content.choosePlanSub}</p>
+            <div id="plans" className="space-y-6">
+              <div>
+                <h2 className="font-serif font-semibold text-2xl text-[#240505] mb-1">{content.choosePlan}</h2>
+                <p className="text-gray-600 text-sm">{content.choosePlanSub}</p>
+              </div>
 
-              <div className="grid md:grid-cols-3 gap-5">
+              <div className="grid md:grid-cols-3 gap-px bg-[#dfd5c6] border border-[#dfd5c6]">
                 {/* Free Plan */}
-                <div className="bg-white rounded-2xl border border-gray-200 p-6 relative">
-                  <h3 className="font-serif font-bold text-xl text-gray-900 mb-1">{content.freePlan}</h3>
-                  <p className="text-gray-500 text-sm mb-4">{content.freeDesc}</p>
-                  <div className="mb-5">
-                    <span className="text-3xl font-bold text-gray-900">Rp 0</span>
-                    <span className="text-gray-500 text-sm ml-1">{content.perMonth}</span>
+                <div className="bg-white p-7 relative flex flex-col justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-semibold">Tier 01</span>
+                    <h3 className="font-serif font-semibold text-xl text-[#240505] mt-1 mb-1">{content.freePlan}</h3>
+                    <p className="text-gray-500 text-xs mb-5">{content.freeDesc}</p>
+                    <div className="mb-6 pb-5 border-b border-[#dfd5c6]">
+                      <span className="text-3xl font-serif font-bold text-[#240505]">Rp 0</span>
+                      <span className="text-gray-500 text-xs ml-1">{content.perMonth}</span>
+                    </div>
+                    <ul className="space-y-2.5 mb-6">
+                      {content.freeFeatures.map((f) => (
+                        <li key={f} className="flex items-center gap-2.5 text-gray-600 text-xs sm:text-sm">
+                          <Check size={13} className="text-gray-400 shrink-0" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                   <button
                     disabled
-                    className="w-full border border-gray-300 text-gray-500 font-medium py-3 rounded-xl mb-5 cursor-default"
+                    className="w-full border border-[#dfd5c6] text-gray-500 font-semibold text-xs uppercase tracking-wider py-3 rounded-[2px] cursor-default"
                   >
                     {content.currentPlan}
                   </button>
-                  <ul className="space-y-2.5">
-                    {content.freeFeatures.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-gray-500 text-sm">
-                        <div className="w-4 h-4 rounded-full bg-gray-100 flex items-center justify-center">
-                          <Check size={10} className="text-gray-400" />
-                        </div>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
 
-                {/* Premium Monthly - Featured */}
-                <div className="bg-white rounded-2xl border-2 border-[#7a1c1c] p-6 relative shadow-lg">
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#7a1c1c] text-white text-xs font-semibold px-4 py-1 rounded-full">
-                    {content.mostPopular}
-                  </div>
-                  <h3 className="font-serif font-bold text-xl text-gray-900 mb-1">{content.monthlyPlan}</h3>
-                  <p className="text-gray-500 text-sm mb-4">{content.monthlyDesc}</p>
-                  <div className="mb-5">
-                    <span className="text-3xl font-bold text-gray-900">Rp 99.000</span>
-                    <span className="text-gray-500 text-sm ml-1">{content.perMonth}</span>
+                {/* Premium 3 Months / Monthly Featured */}
+                <div className="bg-[#240505] text-white p-7 relative flex flex-col justify-between">
+                  <div>
+                    <span className="inline-block bg-[#c9a648] text-[#240505] text-[10px] uppercase tracking-[0.18em] font-bold px-2.5 py-0.5 rounded-[2px]">
+                      {content.mostPopular}
+                    </span>
+                    <h3 className="font-serif font-semibold text-xl text-white mt-2 mb-1">{content.monthlyPlan}</h3>
+                    <p className="text-white/70 text-xs mb-5">{content.monthlyDesc}</p>
+                    <div className="mb-6 pb-5 border-b border-white/15">
+                      <span className="text-3xl font-serif font-bold text-white">Rp 28.000</span>
+                      <span className="text-white/60 text-xs ml-1">/ 3 {lang === 'id' ? 'bulan' : 'months'}</span>
+                    </div>
+                    <ul className="space-y-2.5 mb-6">
+                      {content.monthlyFeatures.map((f) => (
+                        <li key={f} className="flex items-center gap-2.5 text-white/90 text-xs sm:text-sm">
+                          <Check size={13} className="text-[#c9a648] shrink-0" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                   <button
                     id="upgrade-monthly-btn"
-                    className="w-full bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-semibold py-3 rounded-xl mb-5 transition-colors cursor-pointer"
+                    onClick={() => toast.info(lang === 'id' ? 'Menuju checkout paket Premium 3 Bulan...' : 'Proceeding to Premium 3-Month checkout...')}
+                    className="w-full bg-[#faf7f2] hover:bg-[#ece2d0] text-[#240505] font-semibold text-xs uppercase tracking-wider py-3 rounded-[2px] transition-colors cursor-pointer"
                   >
                     {content.upgradeNow}
                   </button>
-                  <ul className="space-y-2.5">
-                    {content.monthlyFeatures.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-gray-700 text-sm">
-                        <div className="w-4 h-4 rounded-full bg-[#7a1c1c] flex items-center justify-center">
-                          <Check size={10} className="text-white" />
-                        </div>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
 
-                {/* Premium Yearly */}
-                <div className="bg-white rounded-2xl border border-gray-200 p-6 relative">
-                  <h3 className="font-serif font-bold text-xl text-gray-900 mb-1">{content.yearlyPlan}</h3>
-                  <p className="text-gray-500 text-sm mb-4">{content.yearlyDesc}</p>
-                  <div className="mb-1 flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-gray-900">Rp 899.000</span>
-                    <span className="text-gray-500 text-sm">{content.perYear}</span>
+                {/* Premium 1 Year */}
+                <div className="bg-white p-7 relative flex flex-col justify-between">
+                  <div>
+                    <span className="inline-block bg-[#f5efe6] border border-[#dfd5c6] text-[#7a1c1c] text-[10px] uppercase tracking-[0.18em] font-bold px-2.5 py-0.5 rounded-[2px]">
+                      {content.save25}
+                    </span>
+                    <h3 className="font-serif font-semibold text-xl text-[#240505] mt-2 mb-1">{content.yearlyPlan}</h3>
+                    <p className="text-gray-500 text-xs mb-5">{content.yearlyDesc}</p>
+                    <div className="mb-6 pb-5 border-b border-[#dfd5c6] flex items-baseline gap-2">
+                      <span className="text-3xl font-serif font-bold text-[#240505]">Rp 80.000</span>
+                      <span className="text-gray-500 text-xs">{content.perYear}</span>
+                    </div>
+                    <ul className="space-y-2.5 mb-6">
+                      {content.yearlyFeatures.map((f) => (
+                        <li key={f} className="flex items-center gap-2.5 text-gray-700 text-xs sm:text-sm">
+                          <Check size={13} className="text-[#7a1c1c] shrink-0" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <span className="inline-block bg-amber-100 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full mb-4">
-                    {content.save25}
-                  </span>
                   <button
                     id="upgrade-yearly-btn"
-                    className="w-full border-2 border-[#7a1c1c] text-[#7a1c1c] hover:bg-[#7a1c1c]/5 font-semibold py-3 rounded-xl mb-5 transition-colors cursor-pointer"
+                    onClick={() => toast.info(lang === 'id' ? 'Menuju checkout paket Premium 1 Tahun...' : 'Proceeding to Premium 1-Year checkout...')}
+                    className="w-full border border-[#2d0606] text-[#2d0606] hover:bg-[#2d0606] hover:text-white font-semibold text-xs uppercase tracking-wider py-3 rounded-[2px] transition-colors cursor-pointer"
                   >
                     {content.upgradeNow}
                   </button>
-                  <ul className="space-y-2.5">
-                    {content.yearlyFeatures.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-gray-700 text-sm">
-                        <div className="w-4 h-4 rounded-full bg-[#7a1c1c] flex items-center justify-center">
-                          <Check size={10} className="text-white" />
-                        </div>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </div>
             </div>
 
             {/* Why Upgrade */}
-            <div>
-              <h2 className="font-serif font-bold text-xl text-gray-900 mb-1">{content.whyTitle}</h2>
-              <p className="text-gray-500 text-sm mb-5">{content.whySub}</p>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="space-y-4">
+              <div>
+                <h2 className="font-serif font-semibold text-xl text-[#240505]">{content.whyTitle}</h2>
+                <p className="text-gray-500 text-xs">{content.whySub}</p>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#dfd5c6] border border-[#dfd5c6]">
                 {content.whyItems.map((item) => (
-                  <div key={item.title} className="bg-white rounded-xl border border-gray-100 p-4">
-                    <item.icon size={20} className="text-[#7a1c1c] mb-2" />
-                    <h4 className="font-semibold text-gray-900 text-sm mb-1">{item.title}</h4>
-                    <p className="text-gray-500 text-xs">{item.desc}</p>
+                  <div key={item.title} className="bg-white p-5 space-y-2">
+                    <item.icon size={18} className="text-[#7a1c1c]" />
+                    <h4 className="font-serif font-semibold text-[#240505] text-sm">{item.title}</h4>
+                    <p className="text-gray-600 text-xs leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
@@ -323,18 +326,17 @@ export default function SubscriptionPage() {
           {/* Right Sidebar */}
           <div className="lg:w-80 shrink-0 space-y-5">
             {/* Trial Status Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-1">
-                <Crown size={18} className="text-[#d4af37]" />
-                <h3 className="font-serif font-bold text-gray-900">{content.sidebarTrial}</h3>
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6">
+              <div className="flex items-center gap-2 mb-2">
+                <Crown size={16} className="text-[#c9a648]" />
+                <h3 className="font-serif font-semibold text-[#240505] text-sm">{content.sidebarTrial}</h3>
               </div>
-              <p className="text-2xl font-bold text-gray-900 mb-3">{content.daysLeft}</p>
+              <p className="text-2xl font-serif font-bold text-[#240505] mb-3">{content.daysLeft}</p>
 
-              {/* Progress bar */}
-              <div className="h-2 bg-gray-100 rounded-full mb-2">
+              <div className="h-1.5 bg-[#efe8dc] mb-3">
                 <div
-                  className="h-full bg-[#7a1c1c] rounded-full"
-                  style={{ width: `${(daysRemaining / 5) * 100}%` }}
+                  className="h-full bg-[#2d0606]"
+                  style={{ width: `${(daysRemaining / 7) * 100}%` }}
                 />
               </div>
 
@@ -343,47 +345,45 @@ export default function SubscriptionPage() {
                 <span>{content.endsOn}</span>
               </div>
 
-              <button className="w-full bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-semibold py-2.5 rounded-xl transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer">
-                {content.upgradeNow} <ArrowRight size={14} />
+              <button
+                onClick={() => toast.info(lang === 'id' ? 'Silakan pilih paket langganan di sebelah kiri.' : 'Please choose a subscription plan.')}
+                className="w-full bg-[#2d0606] hover:bg-[#4a0e0e] text-white font-semibold py-2.5 rounded-[2px] transition-colors text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {content.upgradeNow} <ArrowRight size={13} />
               </button>
             </div>
 
             {/* Premium Features */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <Star size={18} className="text-[#d4af37]" />
-                <h3 className="font-serif font-bold text-gray-900">{content.premiumFeaturesTitle}</h3>
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6">
+              <div className="flex items-center gap-2 mb-4 pb-2.5 border-b border-[#dfd5c6]">
+                <Star size={16} className="text-[#c9a648]" />
+                <h3 className="font-serif font-semibold text-[#240505] text-sm">{content.premiumFeaturesTitle}</h3>
               </div>
-              <ul className="space-y-3">
+              <ul className="divide-y divide-[#dfd5c6]">
                 {content.premiumFeatures.map((feature) => (
                   <li key={feature.title}>
-                    <Link href="#" className="flex items-center justify-between gap-3 group py-1">
+                    <Link href="#plans" className="flex items-center justify-between gap-3 group py-3">
                       <div className="flex items-center gap-3">
-                        <feature.icon size={16} className="text-[#7a1c1c] shrink-0" />
+                        <feature.icon size={15} className="text-[#7a1c1c] shrink-0" />
                         <div>
-                          <p className="text-gray-800 text-sm font-medium leading-tight">{feature.title}</p>
-                          <p className="text-gray-400 text-xs">{feature.desc}</p>
+                          <p className="text-[#240505] text-xs font-semibold leading-tight">{feature.title}</p>
+                          <p className="text-gray-500 text-[11px] mt-0.5">{feature.desc}</p>
                         </div>
                       </div>
-                      <ArrowRight size={14} className="text-gray-300 group-hover:text-[#7a1c1c] transition-colors shrink-0" />
+                      <ArrowRight size={13} className="text-gray-400 group-hover:text-[#7a1c1c] transition-colors shrink-0" />
                     </Link>
-                    <div className="h-px bg-gray-100 mt-2" />
                   </li>
                 ))}
               </ul>
             </div>
 
             {/* Future in Law Card */}
-            <div
-              className="rounded-2xl p-5 flex items-center gap-3"
-              style={{ background: 'linear-gradient(135deg, #4a0e0e 0%, #7a1c1c 100%)' }}
-            >
-              <Scale size={28} className="text-[#d4af37] shrink-0" />
+            <div className="bg-[#2d0606] border border-[#c9a648]/30 rounded-[2px] p-5 flex items-center gap-3.5">
+              <Scale size={24} className="text-[#c9a648] shrink-0" />
               <div>
-                <h4 className="text-white font-serif font-bold text-sm">{content.futureTitle}</h4>
-                <p className="text-white/60 text-xs mt-0.5">{content.futureDesc}</p>
+                <h4 className="text-white font-serif font-semibold text-sm">{content.futureTitle}</h4>
+                <p className="text-white/70 text-xs mt-0.5">{content.futureDesc}</p>
               </div>
-              <ArrowRight size={16} className="text-white/60 shrink-0" />
             </div>
           </div>
         </div>

@@ -371,17 +371,17 @@ export default function HelpCenterPage() {
   }[lang];
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef] pb-16">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] pb-16">
       <Navbar />
 
-      <main className="max-w-screen-xl mx-auto px-4 md:px-6 py-6 space-y-6">
+      <main className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Mini Sidebar (cols 1-3) */}
           <aside className="lg:col-span-3 space-y-2">
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-xs space-y-1">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-4  space-y-1">
               <button
                 onClick={() => setActiveSidebarTab('faq')}
-                className={`w-full flex items-start gap-3 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                className={`w-full flex items-start gap-3 p-2.5 rounded-[2px] text-left transition-colors cursor-pointer ${
                   activeSidebarTab === 'faq'
                     ? 'bg-[#7a1c1c]/10 text-[#7a1c1c]'
                     : 'text-gray-700 hover:bg-gray-50'
@@ -396,7 +396,7 @@ export default function HelpCenterPage() {
 
               <button
                 onClick={() => setActiveSidebarTab('guides')}
-                className={`w-full flex items-start gap-3 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                className={`w-full flex items-start gap-3 p-2.5 rounded-[2px] text-left transition-colors cursor-pointer ${
                   activeSidebarTab === 'guides'
                     ? 'bg-[#7a1c1c]/10 text-[#7a1c1c]'
                     : 'text-gray-700 hover:bg-gray-50'
@@ -411,7 +411,7 @@ export default function HelpCenterPage() {
 
               <button
                 onClick={() => setActiveSidebarTab('contact')}
-                className={`w-full flex items-start gap-3 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                className={`w-full flex items-start gap-3 p-2.5 rounded-[2px] text-left transition-colors cursor-pointer ${
                   activeSidebarTab === 'contact'
                     ? 'bg-[#7a1c1c]/10 text-[#7a1c1c]'
                     : 'text-gray-700 hover:bg-gray-50'
@@ -426,7 +426,7 @@ export default function HelpCenterPage() {
 
               <button
                 onClick={() => setActiveSidebarTab('issue')}
-                className={`w-full flex items-start gap-3 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                className={`w-full flex items-start gap-3 p-2.5 rounded-[2px] text-left transition-colors cursor-pointer ${
                   activeSidebarTab === 'issue'
                     ? 'bg-[#7a1c1c]/10 text-[#7a1c1c]'
                     : 'text-gray-700 hover:bg-gray-50'
@@ -444,7 +444,7 @@ export default function HelpCenterPage() {
           {/* Center Main Area (cols 4-8) */}
           <div className="lg:col-span-6 space-y-6">
             {/* Header Banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#7a1c1c] via-[#8c2222] to-[#5a1414] text-white p-6 md:p-8 shadow-md">
+            <div className="relative overflow-hidden rounded-[2px] bg-[#2d0606] border border-white/10 text-white p-6 md:p-8 shadow-md">
               <div
                 className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none"
                 style={{ backgroundImage: `url('/wallpapers/wallpaper-2.jpg')` }}
@@ -476,7 +476,7 @@ export default function HelpCenterPage() {
             </div>
 
             {/* Main FAQ Container */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs space-y-6">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6  space-y-6">
               <div>
                 <h2 className="font-serif font-bold text-gray-900 text-base">
                   {text.faqTitle}
@@ -494,7 +494,7 @@ export default function HelpCenterPage() {
                   placeholder={text.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:bg-white focus:outline-hidden focus:border-[#7a1c1c] placeholder:text-gray-400"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-[2px] bg-gray-50 border border-gray-200 text-xs focus:bg-white focus:outline-hidden focus:border-[#7a1c1c] placeholder:text-gray-400"
                 />
               </div>
 
@@ -507,7 +507,7 @@ export default function HelpCenterPage() {
                   return (
                     <div
                       key={category.id}
-                      className="border border-gray-100 rounded-2xl overflow-hidden bg-white shadow-2xs"
+                      className="border border-[#dfd5c6] rounded-[2px] overflow-hidden bg-white "
                     >
                       {/* Category Header */}
                       <button
@@ -552,7 +552,7 @@ export default function HelpCenterPage() {
                                   />
                                 </button>
                                 {isFaqOpen && (
-                                  <p className="text-xs text-gray-600 mt-1.5 leading-relaxed bg-amber-50/30 p-2.5 rounded-xl border border-amber-100/50">
+                                  <p className="text-xs text-gray-600 mt-1.5 leading-relaxed bg-amber-50/30 p-2.5 rounded-[2px] border border-amber-100/50">
                                     {item.answer}
                                   </p>
                                 )}
@@ -571,7 +571,7 @@ export default function HelpCenterPage() {
           {/* Right Column (cols 9-12) */}
           <div className="lg:col-span-3 space-y-6">
             {/* Quick Guides Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-3.5">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  space-y-3.5">
               <div className="flex items-center gap-2 text-gray-900">
                 <GraduationCap size={16} className="text-[#d4af37]" />
                 <h3 className="font-serif font-bold text-xs">{text.guidesCard.title}</h3>
@@ -582,7 +582,7 @@ export default function HelpCenterPage() {
                   <Link
                     key={i}
                     href={guide.href}
-                    className="flex items-center justify-between p-2 rounded-xl hover:bg-gray-50 transition-colors group"
+                    className="flex items-center justify-between p-2 rounded-[2px] hover:bg-gray-50 transition-colors group"
                   >
                     <div>
                       <p className="text-xs font-semibold text-gray-800 group-hover:text-[#7a1c1c] transition-colors">
@@ -597,9 +597,9 @@ export default function HelpCenterPage() {
             </div>
 
             {/* Need More Help Card */}
-            <div className="bg-[#fcf8f2] rounded-2xl border border-[#eedec7] p-5 space-y-4">
+            <div className="bg-[#fcf8f2] rounded-[2px] border border-[#eedec7] p-5 space-y-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#7a1c1c]/10 text-[#7a1c1c] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-[2px] bg-[#7a1c1c]/10 text-[#7a1c1c] flex items-center justify-center shrink-0">
                   <Headphones size={18} />
                 </div>
                 <div>
@@ -616,7 +616,7 @@ export default function HelpCenterPage() {
 
               <a
                 href={`mailto:${text.supportCard.email}`}
-                className="w-full py-2.5 px-3 bg-[#7a1c1c] hover:bg-[#661616] text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors"
+                className="w-full py-2.5 px-3 bg-[#7a1c1c] hover:bg-[#661616] text-white rounded-[2px] text-xs font-semibold flex items-center justify-center gap-2  transition-colors"
               >
                 <Mail size={13} />
                 <span>{text.supportCard.button}</span>

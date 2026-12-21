@@ -13,7 +13,6 @@ import {
   Flame,
   CheckCircle2,
   ChevronRight,
-  Flame,
   Crown,
   Scale,
   Shield,
@@ -51,33 +50,33 @@ export default function ProgressPage() {
   const currentAchievements = achievementsContent[lang];
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef] pb-16">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] pb-16">
       <Navbar />
 
-      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8 space-y-6">
         {/* Mobile Navigation Pills (< lg) */}
         <div className="lg:hidden flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           <Link
             href="/dashboard"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
           >
             {t.nav.dashboard}
           </Link>
           <Link
             href="/progress"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#7a1c1c] text-white shadow-xs shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-[#7a1c1c] text-white  shrink-0"
           >
             {t.dashboard.myLearning}
           </Link>
           <Link
             href="/quiz"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
           >
             {t.nav.quiz}
           </Link>
           <Link
             href="/settings"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
+            className="px-3.5 py-2 rounded-[2px] text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200 shrink-0"
           >
             {lang === 'id' ? 'Pengaturan' : 'Settings'}
           </Link>
@@ -87,10 +86,10 @@ export default function ProgressPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Mini-Sidebar (cols 1-2) */}
           <aside className="lg:col-span-2 hidden lg:block space-y-2">
-            <div className="bg-white rounded-2xl border border-gray-100 p-2 shadow-xs space-y-1">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-2  space-y-1">
               <Link
                 href="/dashboard"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left hover:bg-gray-50 transition-colors group"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left hover:bg-gray-50 transition-colors group"
               >
                 <LayoutDashboard size={16} className="mt-0.5 text-gray-500 group-hover:text-[#7a1c1c] shrink-0" />
                 <div>
@@ -103,7 +102,7 @@ export default function ProgressPage() {
 
               <Link
                 href="/progress"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left bg-[#7a1c1c]/10 text-[#7a1c1c] transition-colors"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left bg-[#7a1c1c]/10 text-[#7a1c1c] transition-colors"
               >
                 <Clock size={16} className="mt-0.5 text-[#7a1c1c] shrink-0" />
                 <div>
@@ -116,7 +115,7 @@ export default function ProgressPage() {
 
               <Link
                 href="/quiz"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left hover:bg-gray-50 transition-colors group"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left hover:bg-gray-50 transition-colors group"
               >
                 <HelpCircle size={16} className="mt-0.5 text-gray-500 group-hover:text-[#7a1c1c] shrink-0" />
                 <div>
@@ -129,7 +128,7 @@ export default function ProgressPage() {
 
               <Link
                 href="/settings"
-                className="flex items-start gap-2.5 p-2.5 rounded-xl text-left hover:bg-gray-50 transition-colors group"
+                className="flex items-start gap-2.5 p-2.5 rounded-[2px] text-left hover:bg-gray-50 transition-colors group"
               >
                 <Settings size={16} className="mt-0.5 text-gray-500 group-hover:text-[#7a1c1c] shrink-0" />
                 <div>
@@ -147,22 +146,25 @@ export default function ProgressPage() {
           {/* Center Main Content (cols 3-8) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Top Greeting Header */}
-            <div className="bg-gradient-to-r from-white via-white to-amber-50/50 rounded-2xl border border-gray-100 p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h1 className="text-2xl md:text-3xl font-serif font-bold text-gray-900">
+            <div className="bg-[#2d0606] text-white rounded-[2px] border border-white/10 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#c9a648] font-semibold">
+                  {lang === 'id' ? 'Statistik & Progres' : 'Learning Progress'}
+                </span>
+                <h1 className="text-2xl md:text-3xl font-serif font-semibold text-white">
                   {loading
                     ? (lang === 'id' ? 'Selamat Datang!' : 'Welcome!')
                     : (lang === 'id' ? `Selamat Datang, ${firstName}!` : `Welcome, ${firstName}!`)}
                 </h1>
-                <p className="text-xs md:text-sm text-gray-600">
+                <p className="text-xs md:text-sm text-white/75">
                   {lang === 'id'
                     ? 'Teruslah belajar! Dedikasi Anda dalam mempelajari hukum membuat perbedaan nyata.'
                     : 'Keep going! Your dedication to learning law is making a difference.'}
                 </p>
               </div>
 
-              <div className="text-right hidden md:block max-w-xs border-l border-amber-200/60 pl-4">
-                <p className="text-xs font-serif italic text-amber-900/80 leading-relaxed">
+              <div className="text-right hidden md:block max-w-xs border-l border-white/15 pl-5">
+                <p className="text-xs font-serif italic text-[#efe0c6] leading-relaxed">
                   {lang === 'id'
                     ? '“Langkah kecil dalam belajar membawa perubahan besar bagi masa depan Anda.”'
                     : '“Small steps in learning lead to big changes in your future.”'}
@@ -171,7 +173,7 @@ export default function ProgressPage() {
             </div>
 
             {/* Overall Learning Progress Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs space-y-6">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-8 space-y-6">
               <h2 className="font-serif font-bold text-gray-900 text-base">
                 {lang === 'id' ? 'Kemajuan Belajar Keseluruhan' : 'Overall Learning Progress'}
               </h2>
@@ -235,7 +237,7 @@ export default function ProgressPage() {
 
                   {/* 4 Stat Badges */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                    <div className="p-2.5 bg-gray-50 rounded-xl space-y-0.5">
+                    <div className="p-2.5 bg-gray-50 rounded-[2px] space-y-0.5">
                       <div className="flex items-center gap-1.5 text-[#7a1c1c]">
                         <BookOpen size={14} />
                         <span className="text-xs font-bold">{currentProgress.completed_chapters}</span>
@@ -245,7 +247,7 @@ export default function ProgressPage() {
                       </p>
                     </div>
 
-                    <div className="p-2.5 bg-gray-50 rounded-xl space-y-0.5">
+                    <div className="p-2.5 bg-gray-50 rounded-[2px] space-y-0.5">
                       <div className="flex items-center gap-1.5 text-blue-600">
                         <Clock size={14} />
                         <span className="text-xs font-bold">{currentProgress.total_hours}</span>
@@ -255,7 +257,7 @@ export default function ProgressPage() {
                       </p>
                     </div>
 
-                    <div className="p-2.5 bg-gray-50 rounded-xl space-y-0.5">
+                    <div className="p-2.5 bg-gray-50 rounded-[2px] space-y-0.5">
                       <div className="flex items-center gap-1.5 text-amber-600">
                         <Target size={14} />
                         <span className="text-xs font-bold">{currentProgress.quizzes_taken}</span>
@@ -265,7 +267,7 @@ export default function ProgressPage() {
                       </p>
                     </div>
 
-                    <div className="p-2.5 bg-gray-50 rounded-xl space-y-0.5">
+                    <div className="p-2.5 bg-gray-50 rounded-[2px] space-y-0.5">
                       <div className="flex items-center gap-1.5 text-emerald-600">
                         <Star size={14} />
                         <span className="text-xs font-bold">{currentProgress.average_score}%</span>
@@ -280,7 +282,7 @@ export default function ProgressPage() {
             </div>
 
             {/* Your Learning Goal Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-amber-50 text-[#d4af37] flex items-center justify-center">
@@ -305,7 +307,7 @@ export default function ProgressPage() {
                   type="text"
                   value={goalText}
                   onChange={(e) => setGoalText(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-hidden focus:border-[#7a1c1c]"
+                  className="w-full px-3 py-2 text-xs border border-gray-200 rounded-[2px] focus:outline-hidden focus:border-[#7a1c1c]"
                 />
               ) : (
                 <p className="text-xs text-gray-600 leading-relaxed">{goalText}</p>
@@ -326,7 +328,7 @@ export default function ProgressPage() {
             </div>
 
             {/* My Learning Journey Table */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6  space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif font-bold text-gray-900 text-sm flex items-center gap-2">
                   <span>{lang === 'id' ? 'Perjalanan Belajar Saya' : 'My Learning Journey'}</span>
@@ -336,7 +338,7 @@ export default function ProgressPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-gray-100 text-gray-400 font-medium pb-2">
+                    <tr className="border-b border-[#dfd5c6] text-gray-400 font-medium pb-2">
                       <th className="pb-3 font-medium">{lang === 'id' ? 'Mata Kuliah' : 'Subject'}</th>
                       <th className="pb-3 font-medium">{lang === 'id' ? 'Kemajuan' : 'Progress'}</th>
                       <th className="pb-3 font-medium">{lang === 'id' ? 'Status' : 'Status'}</th>
@@ -411,7 +413,7 @@ export default function ProgressPage() {
           {/* Right Column Stats (cols 9-12) */}
           <div className="lg:col-span-3 space-y-6">
             {/* Streak Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
                   <Flame size={15} className="text-orange-500 fill-orange-500" />{' '}
@@ -423,7 +425,7 @@ export default function ProgressPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-400 text-white flex items-center justify-center shadow-sm">
+                <div className="w-14 h-14 rounded-[2px] bg-gradient-to-tr from-amber-500 to-orange-400 text-white flex items-center justify-center shadow-sm">
                   <Flame size={26} className="fill-white" />
                 </div>
                 <div>
@@ -437,7 +439,7 @@ export default function ProgressPage() {
               </div>
 
               {/* 5 Day Indicators */}
-              <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+              <div className="flex justify-between items-center pt-2 border-t border-[#dfd5c6]">
                 {[1, 2, 3, 4, 5].map((d) => (
                   <div key={d} className="flex flex-col items-center gap-1">
                     <div className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold">
@@ -452,7 +454,7 @@ export default function ProgressPage() {
             </div>
 
             {/* Current Points */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs flex items-center justify-between">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  flex items-center justify-between">
               <div className="space-y-1">
                 <span className="text-[11px] font-medium text-gray-500">
                   {lang === 'id' ? 'Poin Saat Ini' : 'Current Points'}
@@ -467,14 +469,14 @@ export default function ProgressPage() {
 
               <Link
                 href="/subscription"
-                className="px-3.5 py-1.5 bg-[#7a1c1c] text-white rounded-xl text-xs font-semibold hover:bg-[#661616] transition-colors"
+                className="px-3.5 py-1.5 bg-[#7a1c1c] text-white rounded-[2px] text-xs font-semibold hover:bg-[#661616] transition-colors"
               >
                 {lang === 'id' ? 'Lihat Hadiah' : 'View Rewards'}
               </Link>
             </div>
 
             {/* Recent Quiz Results */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif font-bold text-gray-900 text-xs">
                   {lang === 'id' ? 'Hasil Kuis Terbaru' : 'Recent Quiz Results'}
@@ -488,7 +490,7 @@ export default function ProgressPage() {
                 {currentProgress.recent_quizzes.map((quiz, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100"
+                    className="flex items-center justify-between p-2.5 rounded-[2px] bg-gray-50 border border-[#dfd5c6]"
                   >
                     <div className="space-y-0.5 max-w-[70%]">
                       <h4 className="text-xs font-semibold text-gray-900 line-clamp-1">
@@ -520,7 +522,7 @@ export default function ProgressPage() {
             </div>
 
             {/* Achievements Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs space-y-3.5">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-5  space-y-3.5">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif font-bold text-gray-900 text-xs">
                   {lang === 'id' ? 'Lencana Pencapaian' : 'Achievement Badges'}
@@ -532,7 +534,7 @@ export default function ProgressPage() {
 
               <div className="space-y-2.5">
                 {currentAchievements.map((ach) => (
-                  <div key={ach.id} className="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50">
+                  <div key={ach.id} className="flex items-center gap-3 p-2 rounded-[2px] hover:bg-gray-50">
                     <span className="text-xl">{ach.icon}</span>
                     <div className="space-y-0.5 flex-1 min-w-0">
                       <h4 className="text-xs font-semibold text-gray-900 line-clamp-1">
@@ -546,7 +548,7 @@ export default function ProgressPage() {
             </div>
 
             {/* Ruang Hukum Card */}
-            <div className="bg-gradient-to-br from-[#1e2022] to-[#2d2522] text-white p-5 rounded-2xl space-y-2 relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#1e2022] to-[#2d2522] text-white p-5 rounded-[2px] space-y-2 relative overflow-hidden">
               <p className="font-serif text-sm font-bold text-[#d4af37]">
                 {lang === 'id' ? 'Progres, bukan kesempurnaan.' : 'Progress not perfection.'}
               </p>
@@ -563,9 +565,9 @@ export default function ProgressPage() {
         </div>
 
         {/* Free Trial Banner */}
-        <section className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <section className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 rounded-[2px] p-4 md:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#d4af37]/20 border border-[#d4af37]/40 flex items-center justify-center text-[#997613] shrink-0">
+            <div className="w-10 h-10 rounded-[2px] bg-[#d4af37]/20 border border-[#d4af37]/40 flex items-center justify-center text-[#997613] shrink-0">
               <Crown size={22} />
             </div>
             <div>
@@ -580,7 +582,7 @@ export default function ProgressPage() {
 
           <Link
             href="/subscription"
-            className="px-5 py-2.5 bg-[#7a1c1c] hover:bg-[#661616] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 shrink-0 transition-colors"
+            className="px-5 py-2.5 bg-[#7a1c1c] hover:bg-[#661616] text-white rounded-[2px] text-xs font-semibold  flex items-center gap-1.5 shrink-0 transition-colors"
           >
             {lang === 'id' ? 'Tingkatkan Sekarang' : 'Upgrade Now'} <ArrowRight size={13} />
           </Link>

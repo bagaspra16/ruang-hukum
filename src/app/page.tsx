@@ -1,261 +1,410 @@
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Mail, Lock, Eye, EyeOff, Crown, Globe, AlertCircle } from 'lucide-react';
-import { useLanguage } from '@/lib/LanguageContext';
+import Image from 'next/image';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  FileText,
+  BookOpen,
+  Scale,
+  Users,
+  Search,
+  Briefcase,
+  Menu,
+  X,
+} from 'lucide-react';
+import { LEX_SAMPLE_QUESTIONS } from '@/lib/lex-examples';
 import BrandLogo from '@/components/BrandLogo';
-import { login } from '@/app/auth/actions';
+import LandingScrollbar from '@/components/LandingScrollbar';
+import './home-editorial.css';
 
-// All text in both languages
-const copy = {
-  en: {
-    tagline: 'Learn Law. Understand More.',
-    subTagline:
-      'Ruang Hukum exists to make legal education accessible, especially for those just getting started.',
-    welcomeBack: 'Welcome back',
-    welcomeSub: 'Log in to continue your learning journey.',
-    emailPlaceholder: 'Email address',
-    passwordPlaceholder: 'Password',
-    forgotPassword: 'Forgot password?',
-    loginBtn: 'LOGIN',
-    loggingIn: 'Logging in...',
-    dontHaveAccount: "Don't have an account?",
-    createAccount: 'Create an account',
-    freeTrialBtn: '5-Day Free Trial',
-    errorRequired: 'Please enter your email and password.',
-    errorInvalid: 'Invalid email or password. Please try again.',
+const FEATURED_PATHS = [
+  {
+    slug: 'legal-science',
+    eyebrow: 'Mulai dari dasar',
+    title: 'Pengantar Ilmu Hukum',
+    description:
+      'Memahami hakikat, sumber, serta asas-asas fundamental ilmu hukum secara sistematis.',
+    image: '/editorial/law-library.jpg',
+    alt: 'Ruang baca perpustakaan hukum dengan rak buku dan meja belajar',
   },
-  id: {
-    tagline: 'Pelajari Hukum. Pahami Lebih Jauh.',
-    subTagline:
-      'Ruang Hukum hadir untuk membuat pendidikan hukum lebih mudah diakses, terutama bagi kamu yang baru memulai.',
-    welcomeBack: 'Selamat datang kembali',
-    welcomeSub: 'Masuk untuk melanjutkan perjalanan belajar Anda.',
-    emailPlaceholder: 'Alamat email',
-    passwordPlaceholder: 'Kata sandi',
-    forgotPassword: 'Lupa kata sandi?',
-    loginBtn: 'MASUK',
-    loggingIn: 'Sedang masuk...',
-    dontHaveAccount: 'Belum punya akun?',
-    createAccount: 'Buat akun baru',
-    freeTrialBtn: 'Uji Coba Gratis 5 Hari',
-    errorRequired: 'Silakan masukkan email dan kata sandi Anda.',
-    errorInvalid: 'Email atau kata sandi salah. Silakan coba lagi.',
+  {
+    slug: 'criminal-law',
+    eyebrow: 'Topik pilihan · Hukum publik',
+    title: 'Hukum Pidana',
+    description:
+      'Mengkaji asas legalitas, unsur tindak pidana, dan prinsip pertanggungjawaban pidana.',
+    image: '/editorial/trial-courtroom.jpg',
+    alt: 'Ruang simulasi sidang di fakultas hukum',
   },
-};
+];
 
-export default function LoginPage() {
-  const { lang, setLang } = useLanguage();
+const ADDITIONAL_PATHS = [
+  {
+    slug: 'introduction-to-law',
+    category: 'Dasar Hukum',
+    title: 'Pengantar Hukum',
+    desc: 'Fungsi hukum dalam masyarakat, sistem hukum dunia, serta klasifikasi hukum publik dan privat.',
+    icon: BookOpen,
+  },
+  {
+    slug: 'legal-clinic',
+    category: 'Praktik',
+    title: 'Klinik Hukum',
+    desc: 'Penerapan praktis analisis kasus, dasar konsultasi, dan etika pendampingan hukum.',
+    icon: Users,
+  },
+  {
+    slug: 'legal-reasoning',
+    category: 'Metodologi',
+    title: 'Penalaran & Riset Hukum',
+    desc: 'Metode penafsiran regulasi, penalaran analogis, dan teknik penelitian hukum normatif.',
+    icon: Search,
+  },
+  {
+    slug: 'career-preparation',
+    category: 'Profesi',
+    title: 'Persiapan Karier Hukum',
+    desc: 'Pemetaan profesi hukum, kode etik profesi, dan standar kompetensi di dunia praktik.',
+    icon: Briefcase,
+  },
+];
 
-  // Prevent SSR mismatch
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
+const CASE_STEPS = [
+  {
+    title: 'Pisahkan fakta dari dugaan',
+    text: 'Tulis tanggal kesepakatan, tenggat awal, dan apa yang benar-benar dikirim. Pisahkan klaim tentang tenggat baru dari bukti bahwa kedua pihak menyetujuinya.',
+  },
+  {
+    title: 'Rumuskan isu hukumnya',
+    text: 'Tanyakan: apakah kewajiban dan tenggat sudah jelas, dan adakah bukti bahwa keduanya berubah? Jangan mulai dari kesimpulan siapa yang salah.',
+  },
+  {
+    title: 'Sebutkan apa yang perlu diverifikasi',
+    text: 'Periksa isi kesepakatan, urutan pesan, dan dasar hukum yang relevan. Jelaskan kesimpulan sementara beserta fakta yang masih bisa mengubahnya.',
+  },
+];
 
-  const t = mounted ? copy[lang] : copy['id'];
+export default function HomePage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
-  const [isPending, startTransition] = useTransition();
-
-  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError('');
-
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-
-    if (!email || !password) {
-      setError(t.errorRequired);
-      return;
-    }
-
-    startTransition(async () => {
-      const result = await login(formData);
-      if (result?.error) {
-        setError(t.errorInvalid);
-      }
-    });
-  };
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [mobileMenuOpen]);
 
   return (
-    <div
-      className="min-h-screen w-full relative flex items-center justify-center lg:justify-between px-6 lg:px-20 py-10 overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, #3d0a0a 0%, #5e1111 40%, #7a1c1c 80%, #4a0e0e 100%)',
-      }}
-      suppressHydrationWarning
-    >
-      {/* Background Overlay */}
-      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden" suppressHydrationWarning>
-        <div
-          className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-35"
-          style={{ backgroundImage: `url('/wallpapers/wallpaper-4.jpg')` }}
-          suppressHydrationWarning
-        />
-        <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-20 bg-gradient-to-l from-black/60 to-transparent" suppressHydrationWarning />
-        <div className="absolute -left-20 -bottom-20 w-96 h-96 bg-[#d4af37]/10 rounded-full blur-3xl" suppressHydrationWarning />
-        <div className="absolute right-20 top-20 w-80 h-80 bg-[#7a1c1c]/30 rounded-full blur-3xl" suppressHydrationWarning />
-      </div>
+    <div className="min-h-screen bg-[var(--ivory-surface)] text-[var(--ink)] flex flex-col">
+      <LandingScrollbar />
+      <a href="#konten-utama" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:px-4 focus:py-2">
+        Lewati ke konten utama
+      </a>
+      {/* Top Navigation */}
+      <header className="rh-site-header bg-[var(--oxblood-deep)] border-b border-white/10 sticky top-0 z-50">
+        <div className="rh-site-container h-16 flex items-center justify-between gap-4">
+          <BrandLogo href="/" size="md" />
 
-      {/* Language Switcher */}
-      {mounted && (
-        <div className="absolute top-6 right-6 z-20">
-          <button
-            onClick={() => setLang(lang === 'en' ? 'id' : 'en')}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-xs"
-            title="Switch Language"
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Navigasi Utama"
+            className="hidden lg:flex items-center gap-7 text-[13px] tracking-wide text-white/80 font-medium"
           >
-            <Globe size={13} className="text-[#d4af37]" />
-            <span>{lang === 'en' ? '🇬🇧 English' : '🇮🇩 Indonesia'}</span>
-          </button>
-        </div>
-      )}
+            <Link href="/materials" className="hover:text-white transition-colors">
+              Materi
+            </Link>
+            <Link href="/lex-ai" className="hover:text-white transition-colors">
+              Lex AI
+            </Link>
+            <Link href="/about" className="hover:text-white transition-colors">
+              Tentang Kami
+            </Link>
+          </nav>
 
-      {/* Left Side — Brand */}
-      <div className="relative z-10 hidden lg:flex flex-col justify-between max-w-lg h-full py-6">
-        <div>
-          <div className="mb-10">
-            <BrandLogo variant="stacked" size="lg" href={null} />
-          </div>
-          <div className="space-y-3">
-            <h1 className="text-white font-cinzel font-bold text-4xl xl:text-5xl tracking-wide leading-tight">
-              RUANG HUKUM
-            </h1>
-            <h2 className="text-white font-serif font-medium text-2xl xl:text-3xl">
-              {t.tagline}
-            </h2>
-            <p className="text-white/80 text-sm md:text-base leading-relaxed pt-2 max-w-md">
-              {t.subTagline}
-            </p>
-          </div>
-        </div>
-        <div className="pt-20">
-          <p className="text-white/40 text-xs">© 2025 Ruang Hukum. All rights reserved.</p>
-        </div>
-      </div>
-
-      {/* Right Side — Login Card */}
-      <div className="relative z-10 w-full max-w-[420px] bg-white rounded-3xl shadow-2xl p-8 border border-white/20" suppressHydrationWarning>
-        {/* Mobile Logo */}
-        <div className="mb-6 lg:hidden">
-          <BrandLogo variant="horizontal" size="sm" href={null} />
-        </div>
-
-        {/* Header */}
-        <div className="mb-6">
-          <h2 className="text-2xl lg:text-3xl font-serif font-bold text-[#3e0b0b] mb-1">
-            {t.welcomeBack}
-          </h2>
-          <p className="text-gray-500 text-xs md:text-sm">
-            {t.welcomeSub}
-          </p>
-        </div>
-
-        {/* Error message */}
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs flex items-start gap-2">
-            <AlertCircle size={14} className="mt-0.5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          {/* Email */}
-          <div className="relative">
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
-              <Mail size={17} />
-            </div>
-            <input
-              id="email-input"
-              name="email"
-              type="email"
-              placeholder={t.emailPlaceholder}
-              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-gray-800 placeholder:text-gray-400 text-sm focus:outline-none focus:border-[#7a1c1c] focus:ring-2 focus:ring-[#7a1c1c]/10 transition-all bg-gray-50/50 focus:bg-white"
-              required
-              autoComplete="email"
-            />
-          </div>
-
-          {/* Password */}
-          <div className="relative">
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
-              <Lock size={17} />
-            </div>
-            <input
-              id="password-input"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              placeholder={t.passwordPlaceholder}
-              className="w-full pl-10 pr-11 py-3 border border-gray-200 rounded-xl text-gray-800 placeholder:text-gray-400 text-sm focus:outline-none focus:border-[#7a1c1c] focus:ring-2 focus:ring-[#7a1c1c]/10 transition-all bg-gray-50/50 focus:bg-white"
-              required
-              autoComplete="current-password"
-            />
+          {/* Desktop Actions */}
+          <div className="hidden lg:flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              onClick={() => window.dispatchEvent(new Event('rh-open-command'))}
+              aria-label="Pencarian Cepat"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-[2px] bg-white/5 hover:bg-white/15 border border-white/15 text-white/85 text-xs transition-colors cursor-pointer"
             >
-              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              <Search size={14} />
+              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-white/10 border border-white/15 rounded-[2px] text-[var(--antique-gold)]">
+                ⌘K
+              </kbd>
             </button>
-          </div>
-
-          {/* Forgot password */}
-          <div className="flex justify-end pt-0.5">
             <Link
-              href="#"
-              className="text-[#7a1c1c] text-xs font-medium hover:underline transition-colors"
+              href="/login"
+              className="px-4 py-2 text-[13px] font-medium text-white/90 hover:text-white transition-colors rounded-[2px]"
             >
-              {t.forgotPassword}
+              Masuk
+            </Link>
+            <Link
+              href="/register"
+              className="px-5 py-2 text-[13px] font-semibold bg-[var(--burgundy)] hover:bg-[#874744] text-white border border-white/15 rounded-[2px] transition-colors"
+            >
+              Mulai Belajar
             </Link>
           </div>
 
-          {/* Login button */}
+          {/* Mobile Menu Toggle */}
           <button
-            id="login-btn"
-            type="submit"
-            disabled={isPending}
-            className="w-full bg-[#7a1c1c] hover:bg-[#631414] active:bg-[#520f0f] text-white font-semibold py-3 rounded-xl transition-all shadow-md text-xs tracking-wider uppercase disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            ref={menuButton}
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="home-mobile-menu"
+            className="lg:hidden p-2 rounded-[2px] text-white/90 hover:bg-white/10 transition-colors"
           >
-            {isPending ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                {t.loggingIn}
-              </>
-            ) : (
-              t.loginBtn
-            )}
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
-        </form>
-
-        {/* Divider */}
-        <div className="my-5 flex items-center gap-3">
-          <div className="flex-1 h-px bg-gray-200" />
-          <span className="text-gray-400 text-xs">{t.dontHaveAccount}</span>
-          <div className="flex-1 h-px bg-gray-200" />
         </div>
 
-        {/* Create account */}
-        <Link
-          href="/register"
-          id="create-account-btn"
-          className="block w-full border border-[#7a1c1c] text-[#7a1c1c] font-medium py-2.5 rounded-xl text-center hover:bg-[#7a1c1c]/5 transition-all text-xs"
-          suppressHydrationWarning
-        >
-          {t.createAccount}
-        </Link>
+        {/* Mobile Navigation */}
+        {mobileMenuOpen && (
+          <div className="rh-mobile-panel lg:hidden bg-[var(--oxblood-deep)] border-t border-white/10 px-6 py-5 space-y-4">
+            <nav id="home-mobile-menu" aria-label="Navigasi Mobile" className="flex flex-col gap-3 text-sm text-white/90">
+              <Link
+                href="/materials"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-white"
+              >
+                Materi
+              </Link>
+              <Link
+                href="/lex-ai"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-white"
+              >
+                Lex AI
+              </Link>
+              <Link
+                href="/about"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-white"
+              >
+                Tentang Kami
+              </Link>
+            </nav>
+            <div className="pt-3 border-t border-white/10 flex flex-col gap-2.5">
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-2.5 rounded-[2px] border border-white/25 text-white text-sm font-medium"
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-2.5 rounded-[2px] bg-[var(--ivory-surface)] text-[var(--oxblood-deep)] text-sm font-semibold"
+              >
+                Mulai Belajar
+              </Link>
+            </div>
+          </div>
+        )}
+      </header>
 
-        {/* Free trial button */}
-        <Link
-          href="/register"
-          id="free-trial-btn"
-          className="mt-3 w-full bg-[#faeccb] hover:bg-[#f5e2b8] text-[#8a5d1b] font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 text-xs shadow-xs cursor-pointer"
-        >
-          <Crown size={15} className="text-[#c5932b] fill-[#c5932b]" />
-          {t.freeTrialBtn}
-        </Link>
-      </div>
+      <main id="konten-utama" className="rh-home-main flex-1" tabIndex={-1}>
+        <section className="rh-home-hero" aria-labelledby="rh-title">
+          <div className="rh-inner rh-hero-grid">
+            <div className="rh-hero-copy">
+              <p className="rh-kicker">Platform edukasi hukum Indonesia</p>
+              <h1 id="rh-title">Belajar hukum.<br /><em>Berpikir jernih.</em></h1>
+              <p className="rh-lede">Pahami aturan, baca kasus, dan latih cara menyusun argumen. Mulai lewat modul atau tanyakan hal yang belum kamu pahami ke Lex AI.</p>
+              <div className="rh-actions">
+                <Link className="rh-button rh-button-light" href="/lex-ai">Coba Lex AI <ArrowRight size={16} aria-hidden="true" /></Link>
+                <a className="rh-button rh-button-quiet" href="#jalur-belajar">Jelajahi materi</a>
+              </div>
+            </div>
+            <figure className="rh-hero-figure">
+              <div className="rh-hero-photo">
+                <Image src="/wallpapers/wallpaper-4.jpg" alt="Patung Lady Justice memegang timbangan" fill sizes="(min-width: 1200px) 550px, (min-width: 721px) 47vw, 92vw" priority />
+              </div>
+              <figcaption><span>Ruang Hukum</span><span>Belajar membaca aturan dan konteks</span></figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <nav className="rh-index" aria-label="Bagian halaman">
+          <ol className="rh-inner rh-index-inner">
+            <li><a href="#kenali-lex"><small>01</small><span>Lex AI</span><ArrowRight size={15} aria-hidden="true" /></a></li>
+            <li><a href="#jalur-belajar"><small>02</small><span>Materi</span><ArrowRight size={15} aria-hidden="true" /></a></li>
+            <li><a href="#latihan-kasus"><small>03</small><span>Studi kasus</span><ArrowRight size={15} aria-hidden="true" /></a></li>
+            <li><a href="#rujukan-hukum"><small>04</small><span>Rujukan</span><ArrowRight size={15} aria-hidden="true" /></a></li>
+          </ol>
+        </nav>
+
+        <section id="kenali-lex" className="rh-section rh-lex-band" aria-labelledby="rh-lex-title">
+          <div className="rh-inner rh-section-split">
+            <div>
+              <p className="rh-kicker">01 / Tanya Lex AI</p>
+              <h2 id="rh-lex-title">Mulai dari satu pertanyaan hukum.</h2>
+              <p className="rh-lede">Mulai dari satu istilah, minta contoh sederhana, lalu catat aturan yang perlu kamu periksa di sumber resmi.</p>
+              <ol className="rh-lex-steps">
+                <li><span>01</span><div><strong>Tanyakan satu konsep</strong><p>Berikan konteks seperlunya tanpa menyertakan identitas pribadi.</p></div></li>
+                <li><span>02</span><div><strong>Minta penjelasan dan contoh</strong><p>Kalau istilahnya masih abstrak, bandingkan dua contoh yang berbeda.</p></div></li>
+                <li><span>03</span><div><strong>Cek rujukan</strong><p>Cocokkan pasal atau aturan yang disebutkan dengan dokumen resminya.</p></div></li>
+              </ol>
+              <Link className="rh-button rh-button-primary" href="/lex-ai">Buka Lex AI <ArrowRight size={16} /></Link>
+            </div>
+
+            <div className="rh-lex-preview">
+              <div className="rh-preview-head">
+                <span className="rh-preview-mark"><Scale size={18} aria-hidden="true" /></span>
+                <div><h3>Mulai dengan contoh</h3><p>Pilih pertanyaan, lalu edit sebelum kirim.</p></div>
+              </div>
+              <ul className="rh-prompt-list">
+                {LEX_SAMPLE_QUESTIONS.slice(0, 3).map((query) => (
+                  <li key={query.id}>
+                    <Link href={`/lex-ai?contoh=${query.id}`}>
+                      <span><small>{query.tag}</small><strong>{query.question}</strong></span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="rh-preview-note">Lex AI untuk belajar, bukan pengganti nasihat hukum profesional.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="jalur-belajar" className="rh-section" aria-labelledby="rh-material-title">
+          <div className="rh-inner">
+            <div className="rh-section-head">
+              <div>
+                <p className="rh-kicker">02 / Peta materi</p>
+                <h2 id="rh-material-title">Pilih jalur belajar.</h2>
+                <p className="rh-lede">Kalau masih baru, ambil Pengantar Ilmu Hukum. Kalau sudah punya topik, langsung buka modul yang relevan.</p>
+              </div>
+              <Link href="/materials" className="rh-text-link">Lihat katalog materi <ArrowRight size={17} /></Link>
+            </div>
+            <div className="rh-featured">
+              {FEATURED_PATHS.map((item) => (
+                <Link key={item.slug} href={`/materials/${item.slug}`} className="rh-feature-card">
+                  <div className="rh-feature-photo">
+                    <Image src={item.image} alt={item.alt} fill sizes="(min-width: 1200px) 536px, (min-width: 600px) 46vw, 100vw" />
+                  </div>
+                  <div className="rh-feature-body">
+                    <div>
+                      <p className="rh-kicker">{item.eyebrow}</p>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                    <span aria-hidden="true"><ArrowUpRight size={18} /></span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <ul className="rh-module-list">
+              {ADDITIONAL_PATHS.map(({ slug, category, title, desc, icon: Icon }) => (
+                <li key={slug}><Link href={`/materials/${slug}`}>
+                  <span className="rh-module-icon"><Icon size={18} aria-hidden="true" /></span>
+                  <span><small>{category}</small><strong>{title}</strong><span className="rh-module-desc">{desc}</span></span>
+                  <ArrowRight size={17} aria-hidden="true" />
+                </Link></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="latihan-kasus" className="rh-section rh-case-band" aria-labelledby="rh-case-title">
+          <div className="rh-inner">
+            <header className="rh-section-head rh-case-heading">
+              <div>
+                <p className="rh-kicker">03 / Bengkel analisis</p>
+                <h2 id="rh-case-title">Latihan analisis kasus.</h2>
+                <p className="rh-lede">Baca skenarionya, lalu buka petunjuk untuk memeriksa cara berpikirmu.</p>
+              </div>
+            </header>
+            <div className="rh-section-split">
+              <figure className="rh-case-file">
+                <figcaption><FileText size={16} aria-hidden="true" /> Berkas latihan · Skenario fiktif</figcaption>
+                <blockquote>Nara sepakat membuat desain poster untuk Dimas dalam lima hari. Saat tenggat lewat, draf belum dikirim. Nara bilang tenggatnya sudah diubah lewat pesan, tetapi Dimas belum menanggapi.</blockquote>
+                <p><strong>Pertanyaan latihan:</strong> Informasi apa yang masih perlu kamu cek sebelum menarik kesimpulan?</p>
+              </figure>
+              <div className="rh-case-steps" aria-label="Petunjuk analisis kasus">
+                <p className="rh-kicker">Buka petunjuk analisis</p>
+                {CASE_STEPS.map((step, index) => (
+                  <details key={step.title} name="rh-case-hints">
+                    <summary><span className="rh-step-no">0{index + 1}</span><strong>{step.title}</strong><ChevronDown size={18} aria-hidden="true" /></summary>
+                    <p>{step.text}</p>
+                  </details>
+                ))}
+                <div className="rh-actions">
+                  <Link href="/lex-ai?contoh=latihan-kontrak" className="rh-button rh-button-primary">Bahas kasus di Lex AI <ArrowRight size={16} /></Link>
+                  <Link href="/materials/legal-reasoning" className="rh-text-link">Buka modul penalaran</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="rujukan-hukum" className="rh-section" aria-labelledby="rh-source-title">
+          <div className="rh-inner rh-section-split rh-source-split">
+            <figure className="rh-source-photo">
+              <Image src="/editorial/indonesian-supreme-court.jpg" alt="Foto arsip gedung Mahkamah Agung RI pada 2008" sizes="(min-width: 1024px) 44vw, 100vw" fill />
+              <figcaption>Gedung Mahkamah Agung RI · Arsip 2008</figcaption>
+            </figure>
+            <div>
+              <p className="rh-kicker">04 / Meja rujukan</p>
+              <h2 id="rh-source-title">Periksa sumber resminya.</h2>
+              <p className="rh-lede">Untuk peraturan, catat jenis, nomor, tahun, dan statusnya. Untuk putusan, perhatikan fakta perkara dan pertimbangan hakim sebelum membandingkannya dengan kasus lain.</p>
+              <ul className="rh-source-list">
+                <li><a href="https://peraturan.bpk.go.id/" target="_blank" rel="noopener noreferrer"><span><strong>Database Peraturan BPK</strong><small>Cari naskah dan informasi status peraturan.</small></span><ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (buka tab baru)</span></a></li>
+                <li><a href="https://putusan3.mahkamahagung.go.id/" target="_blank" rel="noopener noreferrer"><span><strong>Direktori Putusan Mahkamah Agung</strong><small>Telusuri putusan untuk membaca konteks perkara.</small></span><ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (buka tab baru)</span></a></li>
+              </ul>
+              <p className="rh-source-note">Tautan ini membuka situs resmi masing-masing lembaga. Ruang Hukum bukan bagian dari lembaga tersebut.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="rh-end" aria-labelledby="rh-end-title">
+          <div className="rh-inner rh-end-inner">
+            <div><p className="rh-kicker">Langkah berikutnya</p><h2 id="rh-end-title">Dari membaca ke berlatih.</h2><p>Buka materi, lanjutkan dengan kuis bab, atau masuk untuk melanjutkan belajar dari akunmu.</p></div>
+            <div className="rh-actions"><Link className="rh-button rh-button-light" href="/materials">Mulai dari materi <ArrowRight size={16} /></Link><Link className="rh-button rh-button-quiet" href="/quiz">Buka kuis bab</Link></div>
+          </div>
+        </section>
+      </main>
+
+      {/* Compact Footer */}
+      <footer className="bg-[var(--oxblood-deep)] text-white/75 py-8 border-t border-white/10">
+        <div className="rh-site-container flex flex-wrap items-start sm:items-center justify-between gap-x-8 gap-y-5">
+          <div className="space-y-0.5">
+            <div className="font-serif font-bold text-white text-sm tracking-wide">Ruang Hukum</div>
+            <p className="text-xs text-white/55">Pelajari Hukum. Pahami Lebih Jauh.</p>
+          </div>
+          <nav aria-label="Tautan Footer" className="flex flex-wrap items-center gap-6 text-xs">
+            <Link href="/materials" className="hover:text-white transition-colors">
+              Materi
+            </Link>
+            <Link href="/lex-ai" className="hover:text-white transition-colors">
+              Lex AI
+            </Link>
+            <Link href="/about" className="hover:text-white transition-colors">
+              Tentang Kami
+            </Link>
+            <Link href="/terms" className="hover:text-white transition-colors">
+              Ketentuan Layanan
+            </Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">
+              Kebijakan Privasi
+            </Link>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }

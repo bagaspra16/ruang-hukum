@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, notFound } from 'next/navigation';
 import {
@@ -33,15 +33,25 @@ const moduleImages: Record<string, string> = {
   'career-preparation': 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=1000&q=70',
 };
 
-// Simulated completed chapters
-const completedChapterIds = new Set(['ls-1', 'ls-2']);
-
 function ModuleContent() {
   const routeParams = useParams();
   const slug = (routeParams?.slug as string) || '';
   const { t, lang } = useLanguage();
   const currentModule = moduleContent[lang].find((m) => m.slug === slug);
-  
+  const [completedChapterIds, setCompletedChapterIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('rh_completed_chapters');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setCompletedChapterIds(new Set(parsed));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   if (!currentModule) notFound();
   
   const chapters = getLocalizedChapters(slug, lang);
@@ -50,10 +60,10 @@ function ModuleContent() {
   const IconComponent = iconMap[currentModule.icon] || BookOpen;
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef]">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917]">
       <Navbar />
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8">
         {/* Breadcrumb */}
         <Link
           href="/materials"
@@ -124,34 +134,33 @@ function ModuleContent() {
           </aside>
 
           {/* Main Content */}
-          <div className="flex-1">
+          <div className="flex-1 space-y-6">
             {/* Module Header Banner */}
-            <div
-              className="relative rounded-2xl overflow-hidden mb-6"
-              style={{ background: 'linear-gradient(135deg, #4a0e0e 0%, #7a1c1c 100%)' }}
-            >
+            <div className="relative rounded-[2px] border border-white/10 overflow-hidden bg-[#2d0606]">
               <div
-                className="absolute inset-0 opacity-20 bg-cover bg-right"
+                className="absolute inset-0 opacity-20 bg-cover bg-right sepia-[.3]"
                 style={{ backgroundImage: `url('${moduleImages[slug] || moduleImages['legal-science']}')` }}
               />
-              <div className="relative z-10 p-4 sm:p-6 flex items-center gap-3 sm:gap-5">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 border-white/30 bg-white/10 flex items-center justify-center shrink-0">
-                  <IconComponent size={24} className="text-white sm:hidden" />
-                  <IconComponent size={28} className="text-white hidden sm:block" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#240505]/95 via-[#2d0606]/80 to-transparent" />
+              <div className="relative z-10 p-6 sm:p-8 flex items-center gap-4 sm:gap-6">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[2px] border border-[#c9a648]/40 bg-[#240505]/80 flex items-center justify-center shrink-0">
+                  <IconComponent size={24} className="text-[#c9a648]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[#d4af37] text-xs font-semibold tracking-widest uppercase mb-1">
+                  <p className="text-[#c9a648] text-[11px] font-semibold tracking-[0.2em] uppercase mb-1">
                     {lang === 'id' ? 'MATERI HUKUM' : 'LEGAL MATERIALS'}
                   </p>
-                  <h1 className="text-white font-serif font-bold text-xl sm:text-2xl md:text-3xl mb-2">{currentModule.title}</h1>
-                  <p className="text-white/70 text-sm max-w-xl">{currentModule.description}</p>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3">
-                    <div className="flex items-center gap-1.5 text-white/70 text-xs">
-                      <BookMarked size={13} />
+                  <h1 className="text-white font-serif font-semibold text-2xl sm:text-3xl mb-2">
+                    {currentModule.title}
+                  </h1>
+                  <p className="text-white/75 text-sm max-w-2xl leading-relaxed">{currentModule.description}</p>
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3.5 pt-3 border-t border-white/10">
+                    <div className="flex items-center gap-1.5 text-white/75 text-xs">
+                      <BookMarked size={13} className="text-[#c9a648]" />
                       <span>{currentModule.total_chapters} {t.chapter.chapters}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-white/70 text-xs">
-                      <Clock size={13} />
+                    <div className="flex items-center gap-1.5 text-white/75 text-xs">
+                      <Clock size={13} className="text-[#c9a648]" />
                       <span>{lang === 'id' ? 'Estimasi' : 'Estimated'} {currentModule.estimated_duration}</span>
                     </div>
                   </div>
@@ -160,20 +169,20 @@ function ModuleContent() {
             </div>
 
             {/* Chapters Section */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-8 space-y-6">
               {/* Chapter header with progress */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <h2 className="font-serif font-bold text-xl text-gray-900">{t.chapter.chapters}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfd5c6] pb-4">
+                <h2 className="font-serif font-semibold text-xl text-[#240505]">{t.chapter.chapters}</h2>
                 <div className="flex items-center gap-3">
-                  <span className="text-gray-400 text-sm">{t.quiz.yourProgress}</span>
+                  <span className="text-gray-500 text-xs uppercase tracking-wider">{t.quiz.yourProgress}</span>
                   <div className="flex items-center gap-2">
-                    <div className="w-20 sm:w-24 h-2 bg-gray-100 rounded-full">
+                    <div className="w-24 sm:w-28 h-1.5 bg-[#efe8dc] overflow-hidden">
                       <div
-                        className="h-full bg-[#7a1c1c] rounded-full transition-all"
+                        className="h-full bg-[#2d0606] transition-all"
                         style={{ width: `${progressPercent}%` }}
                       />
                     </div>
-                    <span className="text-gray-600 text-sm font-medium">
+                    <span className="text-[#240505] text-xs font-bold">
                       {completedCount} / {chapters.length}
                     </span>
                   </div>
@@ -181,56 +190,59 @@ function ModuleContent() {
               </div>
 
               {/* Chapter list */}
-              <div className="space-y-3">
+              <div className="divide-y divide-[#dfd5c6] border border-[#dfd5c6]">
                 {chapters.map((chapter) => {
                   const isCompleted = completedChapterIds.has(chapter.id);
                   return (
                     <div
                       key={chapter.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-gray-100 rounded-xl hover:border-[#7a1c1c]/20 hover:bg-[#7a1c1c]/5 transition-all"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-white hover:bg-[#fcfaf6] transition-colors"
                     >
-                      {/* Top row on mobile: number + info + status */}
-                      {/* Chapter number */}
                       <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-bold text-sm ${
+                        className={`w-9 h-9 rounded-[2px] flex items-center justify-center shrink-0 font-serif font-bold text-sm ${
                           isCompleted
-                            ? 'bg-[#7a1c1c] text-white'
-                            : 'bg-[#d4af37]/20 text-[#7a1c1c]'
+                            ? 'bg-[#2d0606] text-[#c9a648]'
+                            : 'bg-[#f5efe6] border border-[#dfd5c6] text-[#240505]'
                         }`}
                       >
                         {chapter.chapter_number}
                       </div>
 
-                      {/* Chapter info */}
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-serif font-bold text-gray-900 text-sm mb-1 leading-tight">
+                        <h4 className="font-serif font-semibold text-[#240505] text-base mb-1 leading-tight">
                           {t.chapter.chapter} {chapter.chapter_number} — {chapter.title}
                         </h4>
-                        <p className="text-gray-500 text-xs leading-relaxed line-clamp-2">
+                        <p className="text-gray-600 text-xs leading-relaxed line-clamp-2">
                           {chapter.description}
                         </p>
                       </div>
 
-                      {/* Duration */}
-                      <div className="flex items-center gap-1.5 text-gray-400 text-xs shrink-0 hidden md:flex">
-                        <BookMarked size={12} />
+                      <div className="hidden md:flex items-center gap-1.5 text-gray-500 text-xs shrink-0">
+                        <BookMarked size={12} className="text-[#7a1c1c]" />
                         <span>{chapter.duration}</span>
                       </div>
 
-                      {/* Status / Button */}
-                      <div className="shrink-0">
+                      <div className="shrink-0 flex items-center gap-2">
                         {isCompleted ? (
-                          <div className="flex items-center gap-1.5 text-green-600 text-xs font-medium">
-                            <CheckCircle2 size={16} />
-                            <span className="hidden sm:block">{t.chapter.completed}</span>
-                          </div>
+                          <>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                              <CheckCircle2 size={13} />
+                              <span>{t.chapter.completed}</span>
+                            </span>
+                            <Link
+                              href={`/materials/${slug}/chapter/${chapter.id}`}
+                              className="border border-[var(--border-hairline)] hover:border-[var(--oxblood)] text-[var(--oxblood)] font-semibold px-3 py-1.5 rounded-[2px] transition-colors text-xs"
+                            >
+                              {lang === 'id' ? 'Baca' : 'Read'}
+                            </Link>
+                          </>
                         ) : (
                           <Link
                             href={`/materials/${slug}/chapter/${chapter.id}`}
                             id={`start-chapter-${chapter.id}`}
-                            className="bg-[#7a1c1c] hover:bg-[#6b1414] text-white font-medium px-4 py-2 rounded-lg transition-colors text-xs flex items-center gap-1.5"
+                            className="bg-[var(--oxblood)] hover:bg-[var(--burgundy)] text-white font-semibold px-4 py-2 rounded-[2px] transition-colors text-xs uppercase tracking-wider inline-flex items-center gap-1.5"
                           >
-                            {lang === 'id' ? 'Mulai Bab' : 'Start Chapter'} <ChevronRight size={12} />
+                            {lang === 'id' ? 'Mulai Bab' : 'Start Chapter'} <ChevronRight size={13} />
                           </Link>
                         )}
                       </div>
@@ -248,7 +260,7 @@ function ModuleContent() {
 
 export default function ModulePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f9f5ef]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#faf7f2]" />}>
       <ModuleContent />
     </Suspense>
   );

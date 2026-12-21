@@ -45,18 +45,21 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Public routes that don't require authentication
-  const publicRoutes = ['/', '/register', '/forgot-password']
-  const isPublicRoute = publicRoutes.includes(pathname)
+  const publicRoutes = ['/', '/login', '/register', '/forgot-password', '/about', '/terms', '/privacy', '/lex-ai']
+  const authRoutes = ['/login', '/register']
+  const isPublicRoute =
+    publicRoutes.includes(pathname) || pathname.startsWith('/materials')
+  const isAuthRoute = authRoutes.includes(pathname)
 
   // If user is NOT logged in and trying to access a protected route, redirect to login
   if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone()
-    url.pathname = '/'
+    url.pathname = '/login'
     return NextResponse.redirect(url)
   }
 
   // If user IS logged in and trying to access auth pages, redirect to dashboard
-  if (user && isPublicRoute && pathname !== '/forgot-password') {
+  if (user && isAuthRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)

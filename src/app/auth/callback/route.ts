@@ -37,6 +37,6 @@ export async function GET(request: Request) {
     }
   }
 
-  // Fallback: redirect to home/login
-  return NextResponse.redirect(`${siteUrl}/?message=Email confirmed successfully`)
+  // Fallback: redirect to login
+  return NextResponse.redirect(`${siteUrl}/login?message=Email confirmed successfully`)
 }

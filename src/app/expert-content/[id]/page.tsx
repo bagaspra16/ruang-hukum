@@ -46,10 +46,10 @@ function VideoLessonContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f9f5ef] pb-16">
+    <div className="min-h-screen bg-[var(--ivory-surface)] text-[var(--ink)] pb-16">
       <Navbar />
 
-      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8 space-y-6">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-gray-500">
           <Link
@@ -67,12 +67,12 @@ function VideoLessonContent() {
           {/* Main Video & Lesson Content (8 Cols) */}
           <div className="lg:col-span-8 space-y-6">
             {/* Real YouTube Player from item.video_url */}
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-md">
+            <div className="bg-white rounded-[2px] border border-[var(--border-hairline)] overflow-hidden">
               <YouTubeEmbed url={item.video_url} title={item.title} />
             </div>
 
             {/* Video Details & Study Materials */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 md:p-8 shadow-xs space-y-6">
+            <div className="bg-white rounded-[2px] border border-[var(--border-hairline)] p-6 md:p-8 space-y-6">
               {/* Header Info */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-4">

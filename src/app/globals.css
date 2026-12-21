@@ -1,50 +1,89 @@
 @import "tailwindcss";
 
 :root {
-  --maroon-900: #4a0e0e;
-  --maroon-800: #6b1414;
-  --maroon-700: #7a1c1c;
-  --maroon-600: #8b2020;
-  --maroon-500: #9e2a2a;
-  --gold-500: #d4af37;
-  --gold-400: #e8c547;
-  --gold-300: #f0d060;
-  --cream: #fdf8f0;
-  --off-white: #f9f5ef;
+  /* Core Brand Palette — Contemporary Editorial Legal Platform */
+  --oxblood-deep: #240908;
+  --oxblood: #35100E;
+  --burgundy: #753B38;
+  --burgundy-hover: #5E2D2A;
+  --ivory: #F5F0E6;
+  --ivory-surface: #FAF7F2;
+  --antique-gold: #C6A477;
+  --gold-bright: #D4AF37;
+
+  /* Typography & Surfaces */
+  --ink: #211A18;
+  --ink-muted: #5C524E;
+  --border-hairline: #DED5C8;
+  --border-subtle: #EAE3D7;
+
+  /* Legacy aliases mapped to unified system */
+  --maroon-900: #35100E;
+  --maroon-800: #4A1815;
+  --maroon-700: #753B38;
+  --maroon-600: #874744;
+  --maroon-500: #9E5955;
+  --gold-500: #C6A477;
+  --gold-400: #D4AF37;
+  --gold-300: #E5C896;
+  --cream: #FAF7F2;
+  --off-white: #F5F0E6;
+  --muted-rose: #9E6B6B;
+  --charcoal: #211A18;
+  --editorial-border: #DED5C8;
+
+  /* Semantic Status Tokens */
+  --status-success: #166534;
+  --status-warning: #92400E;
+  --status-error: #991B1B;
 }
 
 @theme {
-  --color-maroon-900: #4a0e0e;
-  --color-maroon-800: #6b1414;
-  --color-maroon-700: #7a1c1c;
-  --color-maroon-600: #8b2020;
-  --color-maroon-500: #9e2a2a;
-  --color-gold-500: #d4af37;
-  --color-gold-400: #e8c547;
-  --color-gold-300: #f0d060;
-  --color-cream: #fdf8f0;
-  --color-off-white: #f9f5ef;
-  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-cinzel: var(--font-cinzel), "Cinzel", "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-inter), "Inter", var(--font-poppins), sans-serif;
+  --color-oxblood: #35100E;
+  --color-oxblood-deep: #240908;
+  --color-burgundy: #753B38;
+  --color-ivory: #F5F0E6;
+  --color-ivory-surface: #FAF7F2;
+  --color-antique-gold: #C6A477;
+  --color-ink: #211A18;
+  --color-ink-muted: #5C524E;
+  --color-maroon-900: #35100E;
+  --color-maroon-800: #4A1815;
+  --color-maroon-700: #753B38;
+  --color-maroon-600: #874744;
+  --color-maroon-500: #9E5955;
+  --color-gold-500: #C6A477;
+  --color-gold-400: #D4AF37;
+  --color-gold-300: #E5C896;
+  --color-cream: #FAF7F2;
+  --color-off-white: #F5F0E6;
+  --font-serif: var(--font-cormorant), var(--font-playfair), "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-cinzel: var(--font-cinzel), "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", var(--font-poppins), system-ui, sans-serif;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: var(--font-inter), 'Inter', sans-serif;
-  background-color: #f9f5ef;
-  color: #1a1a1a;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  background-color: var(--ivory-surface);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .font-serif {
-  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-playfair), "Cormorant Garamond", Georgia, serif;
 }
 
 .font-cinzel {
-  font-family: var(--font-cinzel), 'Cinzel', Georgia, serif;
+  font-family: var(--font-cinzel), "Cinzel", Georgia, serif;
 }
 
 /* Custom scrollbar */
@@ -53,14 +92,14 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--ivory);
 }
 ::-webkit-scrollbar-thumb {
-  background: #7a1c1c;
-  border-radius: 3px;
+  background: var(--burgundy);
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6b1414;
+  background: var(--oxblood);
 }
 
 /* Progress ring animation */
@@ -70,24 +109,17 @@ body {
 
 /* Fade in animation */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.3s ease forwards;
+  animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Smooth transitions */
 .transition-all {
-  transition: all 0.2s ease;
-}
-
-/* Hero banner pattern */
-.hero-pattern {
-  background-image: 
-    radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(107, 20, 20, 0.6) 0%, transparent 50%);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Lex AI — cursor blink */
@@ -99,10 +131,29 @@ body {
 /* Lex AI — dot bounce for typing indicator */
 @keyframes bounce-dot {
   0%, 60%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-6px); }
+  30% { transform: translateY(-5px); }
 }
 
-/* Border left 3px utility (for blockquote in Lex AI) */
+/* Border left 3px utility */
 .border-l-3 {
   border-left-width: 3px;
+}
+
+/* Editorial keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--antique-gold);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

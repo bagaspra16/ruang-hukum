@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import PageHeader from '@/components/PageHeader';
+import { toast } from 'sonner';
 import { useLanguage } from '@/lib/LanguageContext';
 import {
-  Crown,
   Clock,
   CheckCircle2,
   Lock,
@@ -240,6 +241,15 @@ export default function TryOutPage() {
     setHistory(nextHistory);
     setLastResult(attempt);
     setStage('result');
+    toast.success(
+      attempt.passed
+        ? isId
+          ? `Try Out selesai! Skor Anda: ${attempt.score}/100 (Lulus)`
+          : `Try Out submitted! Score: ${attempt.score}/100 (Passed)`
+        : isId
+        ? `Try Out selesai. Skor Anda: ${attempt.score}/100`
+        : `Try Out submitted. Score: ${attempt.score}/100`
+    );
     try {
       localStorage.setItem('rh_tryout_history', JSON.stringify(nextHistory));
     } catch {
@@ -254,34 +264,33 @@ export default function TryOutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] flex flex-col">
+    <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-[1100px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#9a7b1c] text-xs font-semibold">
-              <Crown size={14} />
-              <span>{isId ? 'Evaluasi Premium' : 'Premium Assessment'}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900">
-              {isId ? 'Sistem Try Out' : 'Try Out System'}
-            </h1>
-          </div>
-
+      <PageHeader
+        eyebrow={isId ? 'Evaluasi Premium' : 'Premium Assessment'}
+        title={isId ? 'Sistem Try Out' : 'Try Out System'}
+        subtitle={
+          isId
+            ? 'Evaluasi komprehensif lintas bab untuk mengukur penguasaan materi hukum Anda.'
+            : 'Comprehensive cross-chapter assessment to evaluate your legal mastery.'
+        }
+        action={
           <Link
             href="/preparation-guide"
-            className="text-sm font-semibold text-[#7a1c1c] hover:underline"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-[#faf7f2] text-[#240505] text-xs uppercase tracking-wider font-semibold hover:bg-[#ece2d0] transition-colors"
           >
-            {isId ? 'Buka Panduan Persiapan →' : 'Open Preparation Guide →'}
+            <span>{isId ? 'Panduan Persiapan' : 'Preparation Guide'}</span>
           </Link>
-        </div>
+        }
+      />
+
+      <main className="flex-1 w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-10 space-y-8">
 
         {/* Stage Selector */}
         {stage === 'intro' && (
           <>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid sm:grid-cols-2 gap-px bg-[#dfd5c6] border border-[#dfd5c6]">
               {TRYOUT_CONFIGS.map((cfg) => {
                 const active = cfg.id === selectedId;
                 const unlocked = !!prepCompleted[cfg.prepGuideId];
@@ -289,17 +298,17 @@ export default function TryOutPage() {
                   <button
                     key={cfg.id}
                     onClick={() => setSelectedId(cfg.id)}
-                    className={`text-left p-5 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+                    className={`text-left p-6 transition-colors flex items-start justify-between gap-3 cursor-pointer ${
                       active
-                        ? 'bg-white border-[#7a1c1c] shadow-sm ring-1 ring-[#7a1c1c]/20'
-                        : 'bg-white/70 border-gray-200 hover:bg-white'
+                        ? 'bg-white border-l-4 border-l-[#7a1c1c]'
+                        : 'bg-[#fcfaf6] hover:bg-white'
                     }`}
                   >
                     <div className="space-y-1">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#7a1c1c]">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7a1c1c]">
                         {cfg.number}
                       </span>
-                      <h2 className="text-base font-serif font-bold text-gray-900">
+                      <h2 className="text-lg font-serif font-semibold text-[#240505]">
                         {isId ? cfg.titleId : cfg.titleEn}
                       </h2>
                       <p className="text-xs text-gray-500">
@@ -307,13 +316,13 @@ export default function TryOutPage() {
                       </p>
                     </div>
                     {unlocked ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold shrink-0">
-                        <CheckCircle2 size={14} />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0">
+                        <CheckCircle2 size={13} />
                         {isId ? 'Terbuka' : 'Unlocked'}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold shrink-0">
-                        <Lock size={14} />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#f5efe6] border border-[#dfd5c6] text-gray-600 text-xs font-semibold shrink-0">
+                        <Lock size={13} />
                         {isId ? 'Terkunci' : 'Locked'}
                       </span>
                     )}
@@ -323,9 +332,9 @@ export default function TryOutPage() {
             </div>
 
             {/* Intro Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 shadow-xs space-y-6">
-              <div className="space-y-2 border-b border-gray-100 pb-5">
-                <h2 className="text-2xl font-serif font-bold text-gray-900">
+            <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-10 space-y-6">
+              <div className="space-y-2 border-b border-[#dfd5c6] pb-5">
+                <h2 className="text-2xl font-serif font-semibold text-[#240505]">
                   {isId ? activeConfig.titleId : activeConfig.titleEn}
                 </h2>
                 <p className="text-sm text-gray-600">
@@ -335,41 +344,49 @@ export default function TryOutPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="bg-[#faf8f5] p-4 rounded-xl">
-                  <div className="text-xs text-gray-500">{isId ? 'Cakupan Bab' : 'Chapters'}</div>
-                  <div className="text-sm font-bold text-gray-900 mt-0.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#dfd5c6] border border-[#dfd5c6]">
+                <div className="bg-[#faf7f2] p-4">
+                  <div className="text-[11px] uppercase tracking-wider text-[#7a1c1c] font-semibold">
+                    {isId ? 'Cakupan Bab' : 'Chapters'}
+                  </div>
+                  <div className="text-sm font-serif font-semibold text-[#240505] mt-1">
                     {isId ? activeConfig.chaptersId : activeConfig.chaptersEn}
                   </div>
                 </div>
-                <div className="bg-[#faf8f5] p-4 rounded-xl">
-                  <div className="text-xs text-gray-500">{isId ? 'Jumlah Soal' : 'Questions'}</div>
-                  <div className="text-sm font-bold text-gray-900 mt-0.5">
+                <div className="bg-[#faf7f2] p-4">
+                  <div className="text-[11px] uppercase tracking-wider text-[#7a1c1c] font-semibold">
+                    {isId ? 'Jumlah Soal' : 'Questions'}
+                  </div>
+                  <div className="text-sm font-serif font-semibold text-[#240505] mt-1">
                     {activeConfig.questions.length} {isId ? 'Pilihan Ganda' : 'MCQs'}
                   </div>
                 </div>
-                <div className="bg-[#faf8f5] p-4 rounded-xl">
-                  <div className="text-xs text-gray-500">{isId ? 'Durasi' : 'Duration'}</div>
-                  <div className="text-sm font-bold text-gray-900 mt-0.5">
+                <div className="bg-[#faf7f2] p-4">
+                  <div className="text-[11px] uppercase tracking-wider text-[#7a1c1c] font-semibold">
+                    {isId ? 'Durasi' : 'Duration'}
+                  </div>
+                  <div className="text-sm font-serif font-semibold text-[#240505] mt-1">
                     {activeConfig.durationMinutes} {isId ? 'Menit' : 'Minutes'}
                   </div>
                 </div>
-                <div className="bg-[#faf8f5] p-4 rounded-xl">
-                  <div className="text-xs text-gray-500">{isId ? 'Nilai Lulus' : 'Passing Grade'}</div>
-                  <div className="text-sm font-bold text-gray-900 mt-0.5">
+                <div className="bg-[#faf7f2] p-4">
+                  <div className="text-[11px] uppercase tracking-wider text-[#7a1c1c] font-semibold">
+                    {isId ? 'Nilai Lulus' : 'Passing Grade'}
+                  </div>
+                  <div className="text-sm font-serif font-semibold text-[#240505] mt-1">
                     {activeConfig.passingGrade} / 100
                   </div>
                 </div>
               </div>
 
               {/* Unlock Requirements */}
-              <div className="bg-[#faf8f5] rounded-xl p-5 space-y-3">
-                <h3 className="text-sm font-bold text-gray-900">
+              <div className="bg-[#faf7f2] border border-[#dfd5c6] rounded-[2px] p-5 space-y-3">
+                <h3 className="text-xs uppercase tracking-[0.16em] font-semibold text-[#240505]">
                   {isId ? 'Syarat Membuka Try Out' : 'Unlock Requirements'}
                 </h3>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-center gap-2 text-emerald-700">
-                    <CheckCircle2 size={16} />
+                    <CheckCircle2 size={15} />
                     <span>
                       {isId
                         ? `Menyelesaikan materi pada ${activeConfig.chaptersId}`
@@ -377,11 +394,11 @@ export default function TryOutPage() {
                     </span>
                   </li>
                   <li className="flex items-center gap-2 text-emerald-700">
-                    <CheckCircle2 size={16} />
+                    <CheckCircle2 size={15} />
                     <span>{isId ? 'Mencoba seluruh Kuis Bab terkait' : 'Attempt all related Chapter Quizzes'}</span>
                   </li>
                   <li className={`flex items-center gap-2 ${isPrepDone ? 'text-emerald-700' : 'text-amber-700'}`}>
-                    {isPrepDone ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+                    {isPrepDone ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
                     <span>
                       {isId
                         ? 'Menyelesaikan Panduan Persiapan (Preparation Guide)'
@@ -400,13 +417,13 @@ export default function TryOutPage() {
                 <button
                   onClick={startTryOut}
                   disabled={!isPrepDone}
-                  className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-2 px-6 py-3 rounded-[2px] text-xs uppercase tracking-wider font-semibold transition-colors ${
                     isPrepDone
-                      ? 'bg-[#7a1c1c] text-white hover:bg-[#661616]'
+                      ? 'bg-[#2d0606] text-white hover:bg-[#4a0e0e] cursor-pointer'
                       : 'bg-gray-200 text-gray-500 cursor-not-allowed'
                   }`}
                 >
-                  <Play size={16} />
+                  <Play size={14} />
                   <span>{isId ? 'Mulai Try Out' : 'Start Try Out'}</span>
                 </button>
               </div>
@@ -414,22 +431,24 @@ export default function TryOutPage() {
 
             {/* History */}
             {history.length > 0 && (
-              <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs space-y-4">
-                <h3 className="text-lg font-serif font-bold text-gray-900">
+              <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-8 space-y-4">
+                <h3 className="text-lg font-serif font-semibold text-[#240505]">
                   {isId ? 'Riwayat Try Out' : 'Try Out History'}
                 </h3>
-                <div className="divide-y divide-gray-100">
+                <div className="divide-y divide-[#dfd5c6]">
                   {history.slice(0, 5).map((h, i) => (
-                    <div key={i} className="py-3 flex items-center justify-between text-sm">
+                    <div key={i} className="py-3.5 flex items-center justify-between text-sm">
                       <div>
-                        <span className="font-semibold text-gray-900 uppercase">{h.tryOutId}</span>
+                        <span className="font-semibold text-[#240505] uppercase">{h.tryOutId}</span>
                         <span className="text-gray-500 ml-3 text-xs">{h.date}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-bold text-gray-900">{h.score}/100</span>
+                        <span className="font-serif font-bold text-[#240505]">{h.score}/100</span>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            h.passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                          className={`px-2.5 py-0.5 rounded-[2px] text-xs font-semibold ${
+                            h.passed
+                              ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                              : 'bg-amber-50 border border-amber-200 text-amber-800'
                           }`}
                         >
                           {h.passed ? (isId ? 'Lulus' : 'Passed') : isId ? 'Perlu Peningkatan' : 'Needs Improvement'}
@@ -445,13 +464,13 @@ export default function TryOutPage() {
 
         {/* Active Assessment */}
         {stage === 'active' && (
-          <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-              <div className="text-sm font-semibold text-gray-700">
+          <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-10 space-y-6">
+            <div className="flex items-center justify-between border-b border-[#dfd5c6] pb-4">
+              <div className="text-xs uppercase tracking-wider font-semibold text-[#7a1c1c]">
                 {isId ? 'Soal' : 'Question'} {currentIdx + 1} / {activeConfig.questions.length}
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#7a1c1c]/10 text-[#7a1c1c] text-sm font-bold">
-                <Clock size={16} />
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-[#2d0606] text-[#c9a648] text-xs font-bold">
+                <Clock size={14} />
                 <span>{formatTime(secondsLeft)}</span>
               </div>
             </div>
@@ -460,7 +479,7 @@ export default function TryOutPage() {
               const q = activeConfig.questions[currentIdx];
               return (
                 <div className="space-y-5">
-                  <p className="text-base sm:text-lg font-medium text-gray-900 leading-relaxed">
+                  <p className="text-base sm:text-lg font-serif font-medium text-[#240505] leading-relaxed">
                     {isId ? q.questionId : q.questionEn}
                   </p>
                   <div className="space-y-2.5">
@@ -470,15 +489,15 @@ export default function TryOutPage() {
                         <button
                           key={opt.key}
                           onClick={() => setAnswers({ ...answers, [q.id]: opt.key })}
-                          className={`w-full text-left p-4 rounded-xl border transition-all flex items-center gap-3 ${
+                          className={`w-full text-left p-4 rounded-[2px] border transition-colors flex items-center gap-3 cursor-pointer ${
                             selected
-                              ? 'border-[#7a1c1c] bg-[#7a1c1c]/5 text-gray-900 font-medium'
-                              : 'border-gray-200 hover:bg-gray-50 text-gray-700'
+                              ? 'border-[#2d0606] bg-[#faf7f2] text-[#240505] font-medium'
+                              : 'border-[#dfd5c6] hover:bg-[#fcfaf6] text-gray-700'
                           }`}
                         >
                           <span
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                              selected ? 'bg-[#7a1c1c] text-white' : 'bg-gray-100 text-gray-700'
+                            className={`w-7 h-7 rounded-[2px] flex items-center justify-center text-xs font-bold shrink-0 ${
+                              selected ? 'bg-[#2d0606] text-[#c9a648]' : 'bg-[#f5efe6] text-[#240505]'
                             }`}
                           >
                             {opt.key}
@@ -492,30 +511,30 @@ export default function TryOutPage() {
               );
             })()}
 
-            <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+            <div className="flex items-center justify-between pt-4 border-t border-[#dfd5c6]">
               <button
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                 disabled={currentIdx === 0}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-[#dfd5c6] text-xs uppercase tracking-wider font-semibold text-[#240505] disabled:opacity-40 cursor-pointer"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={15} />
                 <span>{isId ? 'Sebelumnya' : 'Previous'}</span>
               </button>
 
               {currentIdx < activeConfig.questions.length - 1 ? (
                 <button
                   onClick={() => setCurrentIdx((i) => i + 1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7a1c1c] text-white text-sm font-semibold hover:bg-[#661616]"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[2px] bg-[#2d0606] text-white text-xs uppercase tracking-wider font-semibold hover:bg-[#4a0e0e] cursor-pointer"
                 >
                   <span>{isId ? 'Berikutnya' : 'Next'}</span>
-                  <ChevronRight size={16} />
+                  <ChevronRight size={15} />
                 </button>
               ) : (
                 <button
                   onClick={handleSubmit}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-emerald-700 text-white text-xs uppercase tracking-wider font-semibold hover:bg-emerald-800 cursor-pointer"
                 >
-                  <CheckCircle2 size={16} />
+                  <CheckCircle2 size={15} />
                   <span>{isId ? 'Kumpulkan Try Out' : 'Submit Try Out'}</span>
                 </button>
               )}
@@ -525,12 +544,12 @@ export default function TryOutPage() {
 
         {/* Result */}
         {stage === 'result' && lastResult && (
-          <div className="bg-white rounded-2xl border border-gray-100 p-8 shadow-xs text-center space-y-6 max-w-xl mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-[#7a1c1c]/10 text-[#7a1c1c] flex items-center justify-center mx-auto">
-              <Award size={32} />
+          <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-10 text-center space-y-6 max-w-xl mx-auto">
+            <div className="w-14 h-14 rounded-[2px] bg-[#2d0606] text-[#c9a648] flex items-center justify-center mx-auto">
+              <Award size={28} />
             </div>
             <div className="space-y-1">
-              <h2 className="text-2xl font-serif font-bold text-gray-900">
+              <h2 className="text-2xl font-serif font-semibold text-[#240505]">
                 {lastResult.passed
                   ? isId
                     ? 'Selamat! Anda Lulus'
@@ -539,10 +558,10 @@ export default function TryOutPage() {
                   ? 'Perlu Peningkatan'
                   : 'Needs Improvement'}
               </h2>
-              <p className="text-sm text-gray-500">{lastResult.date}</p>
+              <p className="text-xs text-gray-500">{lastResult.date}</p>
             </div>
 
-            <div className="text-5xl font-serif font-bold text-[#7a1c1c]">{lastResult.score}</div>
+            <div className="text-5xl font-serif font-bold text-[#2d0606]">{lastResult.score}</div>
             <p className="text-sm text-gray-600">
               {isId
                 ? `Benar ${lastResult.correctCount} dari ${lastResult.total} soal`
@@ -552,9 +571,9 @@ export default function TryOutPage() {
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => setStage('intro')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-[#dfd5c6] text-xs uppercase tracking-wider font-semibold text-[#240505] hover:bg-[#faf7f2] cursor-pointer"
               >
-                <RotateCcw size={16} />
+                <RotateCcw size={14} />
                 <span>{isId ? 'Kembali' : 'Back'}</span>
               </button>
             </div>
