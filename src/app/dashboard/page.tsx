@@ -18,6 +18,7 @@ import {
 import Navbar from '@/components/Navbar';
 import { useUser } from '@/lib/useUser';
 import { moduleContent } from '@/lib/mock-data-i18n';
+import { useLearningState } from '@/lib/learning-state';
 import { useLanguage } from '@/lib/LanguageContext';
 
 const moduleImages = [
@@ -36,19 +37,8 @@ export default function DashboardPage() {
   const isId = lang === 'id';
   const modules = moduleContent[lang] || moduleContent.en;
 
-  const [completedChaptersCount, setCompletedChaptersCount] = useState(0);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('rh_completed_chapters');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setCompletedChaptersCount(parsed.length);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
+  const {state:learning}=useLearningState();
+  const completedChaptersCount=learning.completed.filter(id=>!id.startsWith('prep-')).length;
 
   const primaryActions = [
     {

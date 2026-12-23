@@ -23,7 +23,8 @@ import {
   Check,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import { progressContent, achievementsContent } from '@/lib/mock-data-i18n';
+import { moduleContent } from '@/lib/mock-data-i18n';
+import { useLearningState } from '@/lib/learning-state';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useUser } from '@/lib/useUser';
 
@@ -46,14 +47,24 @@ export default function ProgressPage() {
       : 'Complete all materials and quizzes to become a better legal professional.'
   );
 
-  const currentProgress = progressContent[lang];
-  const currentAchievements = achievementsContent[lang];
+  const {state:learning,loading:progressLoading,error:progressError,refresh}=useLearningState();
+  const prefixes=['ls','itl','cl','lc','lr','cp'];
+  const modules=moduleContent[lang].map((m,i)=>{
+    const completed=learning.completed.filter(id=>id.startsWith(prefixes[i]+'-')).length;
+    return {slug:m.slug,name:m.title,completed,total:m.total_chapters,status:completed===m.total_chapters?(lang==='id'?'Selesai':'Completed'):completed?(lang==='id'?'Sedang Berjalan':'In Progress'):(lang==='id'?'Belum Dimulai':'Not Started'),last_accessed:'—'};
+  });
+  const total=modules.reduce((sum,m)=>sum+m.total,0),completed=modules.reduce((sum,m)=>sum+m.completed,0);
+  const attempts=learning.attempts;
+  const currentProgress={overall_percentage:Math.round(100*completed/total),completed_chapters:completed,total_chapters:total,total_hours:'—',quizzes_taken:attempts.length,average_score:attempts.length?Math.round(attempts.reduce((n,a)=>n+a.score,0)/attempts.length):0,streak_days:'—',points:'—',modules,recent_quizzes:attempts.slice(0,5).map(a=>({chapter:a.assessment_id,module:lang==='id'?'Penilaian akun':'Account assessment',date:new Date(a.submitted_at).toLocaleDateString(lang==='id'?'id-ID':'en-US'),score:a.score}))};
+  const currentAchievements:Array<{id:string;name:string;description:string;icon:string;unlocked:boolean;date:string}>=[];
 
   return (
     <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] pb-16">
       <Navbar />
 
       <main className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8 space-y-6">
+        {progressError&&<p role="alert" className="text-amber-800">{lang==='id'?'Data akun belum dapat dimuat.':'Account data unavailable.'} <button onClick={refresh} className="underline">Retry</button></p>}
+        {progressLoading&&<p className="text-sm text-gray-500">{lang==='id'?'Memuat progress akun…':'Loading account progress…'}</p>}
         {/* Mobile Navigation Pills (< lg) */}
         <div className="lg:hidden flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           <Link

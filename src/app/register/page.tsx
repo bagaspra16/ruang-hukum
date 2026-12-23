@@ -6,6 +6,8 @@ import { Mail, Lock, Eye, EyeOff, User, Globe, AlertCircle, CheckCircle2 } from 
 import { useLanguage } from '@/lib/LanguageContext';
 import BrandLogo from '@/components/BrandLogo';
 import { register } from '@/app/auth/actions';
+import { safeNext } from '@/lib/auth-next';
+import GoogleAuthButton from '@/components/GoogleAuthButton';
 
 const copy = {
   en: {
@@ -77,6 +79,8 @@ export default function RegisterPage() {
   const { lang, setLang } = useLanguage();
 
   const [mounted, setMounted] = useState(false);
+  const [next,setNext]=useState('/dashboard');
+  useEffect(()=>setNext(safeNext(new URLSearchParams(window.location.search).get('next'))),[]);
   useEffect(() => { setMounted(true); }, []);
 
   const t = mounted ? copy[lang] : copy['id'];
@@ -86,6 +90,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [googlePending,setGooglePending]=useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [isPending, startTransition] = useTransition();
 
@@ -99,6 +104,7 @@ export default function RegisterPage() {
     setSuccessMsg('');
 
     const formData = new FormData(e.currentTarget);
+    formData.set('next',next);
     const fullName = formData.get('full_name') as string;
     const email = formData.get('email') as string;
     const pwd = formData.get('password') as string;
@@ -225,6 +231,8 @@ export default function RegisterPage() {
           </div>
         )}
 
+        <GoogleAuthButton lang={mounted?lang:'id'} next={next} disabled={isPending} onError={setError} onPending={setGooglePending}/>
+        <div className="my-4 flex items-center gap-3 text-xs text-gray-500"><span className="h-px flex-1 bg-[#dfd5c6]"/>{lang==='id'?'atau daftar dengan email':'or sign up with email'}<span className="h-px flex-1 bg-[#dfd5c6]"/></div>
         <form onSubmit={handleRegister} className="space-y-3.5">
           {/* Full Name */}
           <div className="relative">
@@ -364,7 +372,7 @@ export default function RegisterPage() {
           <button
             id="register-btn"
             type="submit"
-            disabled={isPending}
+            disabled={isPending||googlePending}
             className="w-full bg-[#2d0606] hover:bg-[#4a0e0e] active:bg-[#240505] text-white font-semibold py-3 rounded-[2px] transition-all shadow-sm text-xs tracking-wider uppercase disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {isPending ? (
@@ -382,7 +390,7 @@ export default function RegisterPage() {
         <div className="mt-5 text-center">
           <span className="text-gray-400 text-xs">{t.alreadyHaveAccount} </span>
           <Link
-            href="/login"
+            href={'/login?next='+encodeURIComponent(next)}
             id="signin-link"
             className="text-[#7a1c1c] text-xs font-semibold hover:underline transition-colors"
           >

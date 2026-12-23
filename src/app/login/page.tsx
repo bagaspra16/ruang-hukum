@@ -6,6 +6,8 @@ import { Mail, Lock, Eye, EyeOff, Crown, Globe, AlertCircle } from 'lucide-react
 import { useLanguage } from '@/lib/LanguageContext';
 import BrandLogo from '@/components/BrandLogo';
 import { login } from '@/app/auth/actions';
+import GoogleAuthButton from '@/components/GoogleAuthButton';
+import { safeNext } from '@/lib/auth-next';
 
 // All text in both languages
 const copy = {
@@ -56,6 +58,9 @@ export default function LoginPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [googlePending,setGooglePending]=useState(false);
+  const [next,setNext]=useState('/dashboard');
+  useEffect(()=>{const q=new URLSearchParams(window.location.search); setNext(safeNext(q.get('next'))); if(q.get('error')==='oauth_callback') setError(lang==='id'?'Login Google belum berhasil. Coba lagi.':'Google sign-in did not complete. Please try again.');},[lang]);
   const [isPending, startTransition] = useTransition();
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
@@ -63,6 +68,7 @@ export default function LoginPage() {
     setError('');
 
     const formData = new FormData(e.currentTarget);
+    formData.set('next', next);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
@@ -156,6 +162,8 @@ export default function LoginPage() {
           </div>
         )}
 
+        <GoogleAuthButton lang={mounted?lang:'id'} next={next} disabled={isPending} onError={setError} onPending={setGooglePending}/>
+        <div className="my-4 flex items-center gap-3 text-xs text-gray-500"><span className="h-px flex-1 bg-[#dfd5c6]"/>{lang==='id'?'atau masuk dengan email':'or sign in with email'}<span className="h-px flex-1 bg-[#dfd5c6]"/></div>
         <form onSubmit={handleLogin} className="space-y-4">
           {/* Email */}
           <div className="relative">
@@ -210,7 +218,7 @@ export default function LoginPage() {
           <button
             id="login-btn"
             type="submit"
-            disabled={isPending}
+            disabled={isPending||googlePending}
             className="w-full bg-[#2d0606] hover:bg-[#4a0e0e] active:bg-[#240505] text-white font-semibold py-3 rounded-[2px] transition-all shadow-sm text-xs tracking-wider uppercase disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {isPending ? (
@@ -231,9 +239,10 @@ export default function LoginPage() {
           <div className="flex-1 h-px bg-gray-200" />
         </div>
 
+        <Link href="/" className="block text-center text-xs text-[#7a1c1c] mb-4">{lang==='id'?'Kembali ke beranda tanpa login':'Continue browsing without signing in'}</Link>
         {/* Create account */}
         <Link
-          href="/register"
+          href={'/register?next='+encodeURIComponent(next)}
           id="create-account-btn"
           className="block w-full border border-[#7a1c1c] text-[#7a1c1c] font-medium py-2.5 rounded-[2px] text-center hover:bg-[#7a1c1c]/5 transition-all text-xs"
           suppressHydrationWarning

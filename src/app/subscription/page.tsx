@@ -17,12 +17,14 @@ import {
 import Navbar from '@/components/Navbar';
 import { useLanguage } from '@/lib/LanguageContext';
 import { toast } from 'sonner';
+import {useLearningState} from '@/lib/learning-state';
 
 export default function SubscriptionPage() {
   const { lang } = useLanguage();
 
-  const daysRemaining = 4;
-  const trialEndDate = lang === 'en' ? '16 Apr 2025' : '16 Apr 2025';
+  const {state:learning,loading,error}=useLearningState();
+  const daysRemaining = 0;
+  const trialEndDate = '—';
 
   const content = {
     en: {
@@ -30,8 +32,8 @@ export default function SubscriptionPage() {
       heroTitle: 'Unlock Your Full Learning Potential',
       heroDesc:
         'Get unlimited access to all premium features, advanced materials, and exclusive content from legal experts.',
-      trialTitle: 'You are currently on a Free Trial',
-      trialDesc: `Enjoy full access to premium features until ${trialEndDate} (${daysRemaining} days remaining).`,
+      trialTitle: loading?'Checking account…':error?'Account status unavailable':learning.premium?'Premium is active':'No active Premium',
+      trialDesc: 'Paid activation and trial terms are not configured yet.',
       viewTrial: 'View Trial Details',
       choosePlan: 'Choose Your Plan',
       choosePlanSub: 'Select the best plan for your learning journey.',
@@ -75,8 +77,8 @@ export default function SubscriptionPage() {
         { icon: Briefcase, title: 'Build Your Career', desc: 'Gain valuable skills and industry insights' },
         { icon: Award, title: 'Get Recognized', desc: 'Earn certificates and showcase your achievements' },
       ],
-      sidebarTrial: 'Your Free Trial',
-      daysLeft: `${daysRemaining} days remaining`,
+      sidebarTrial: 'Account plan',
+      daysLeft: learning.premium?'Premium':'Free',
       endsOn: `Ends on ${trialEndDate}`,
       premiumFeaturesTitle: 'Premium Features',
       premiumFeatures: [
@@ -94,8 +96,8 @@ export default function SubscriptionPage() {
       heroTitle: 'Buka Potensi Penuh Belajar Anda',
       heroDesc:
         'Dapatkan akses tanpa batas ke semua fitur premium, materi tingkat lanjut, dan konten eksklusif dari praktisi hukum.',
-      trialTitle: 'Anda sedang menikmati Uji Coba Gratis',
-      trialDesc: `Nikmati akses penuh ke seluruh fitur premium hingga ${trialEndDate} (tersisa ${daysRemaining} hari).`,
+      trialTitle: loading?'Memeriksa akun…':error?'Status akun belum tersedia':learning.premium?'Premium aktif':'Belum ada Premium aktif',
+      trialDesc: 'Aktivasi berbayar dan ketentuan trial belum dikonfigurasi.',
       viewTrial: 'Lihat Detail Uji Coba',
       choosePlan: 'Pilih Paket Belajar Anda',
       choosePlanSub: 'Pilih paket yang paling sesuai untuk perjalanan belajar Anda.',
@@ -139,8 +141,8 @@ export default function SubscriptionPage() {
         { icon: Briefcase, title: 'Bangun Karier Hukum Anda', desc: 'Kembangkan keterampilan praktis bernilai tinggi' },
         { icon: Award, title: 'Pengakuan Kompetensi', desc: 'Raih sertifikat resmi untuk portofolio Anda' },
       ],
-      sidebarTrial: 'Uji Coba Gratis Anda',
-      daysLeft: `Tersisa ${daysRemaining} hari`,
+      sidebarTrial: 'Paket akun',
+      daysLeft: learning.premium?'Premium':'Gratis',
       endsOn: `Berakhir pada ${trialEndDate}`,
       premiumFeaturesTitle: 'Fitur-Fitur Premium',
       premiumFeatures: [
@@ -266,7 +268,7 @@ export default function SubscriptionPage() {
                   </div>
                   <button
                     id="upgrade-monthly-btn"
-                    onClick={() => toast.info(lang === 'id' ? 'Menuju checkout paket Premium 3 Bulan...' : 'Proceeding to Premium 3-Month checkout...')}
+                    disabled title={lang==='id'?'Checkout belum tersedia':'Checkout unavailable'}
                     className="w-full bg-[#faf7f2] hover:bg-[#ece2d0] text-[#240505] font-semibold text-xs uppercase tracking-wider py-3 rounded-[2px] transition-colors cursor-pointer"
                   >
                     {content.upgradeNow}
@@ -296,7 +298,7 @@ export default function SubscriptionPage() {
                   </div>
                   <button
                     id="upgrade-yearly-btn"
-                    onClick={() => toast.info(lang === 'id' ? 'Menuju checkout paket Premium 1 Tahun...' : 'Proceeding to Premium 1-Year checkout...')}
+                    disabled title={lang==='id'?'Checkout belum tersedia':'Checkout unavailable'}
                     className="w-full border border-[#2d0606] text-[#2d0606] hover:bg-[#2d0606] hover:text-white font-semibold text-xs uppercase tracking-wider py-3 rounded-[2px] transition-colors cursor-pointer"
                   >
                     {content.upgradeNow}

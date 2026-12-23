@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { toast } from 'sonner';
+import {useLearningState,setLearningComplete} from '@/lib/learning-state';
 import { useLanguage } from '@/lib/LanguageContext';
 import {
   BookOpen,
@@ -132,37 +133,16 @@ export default function PreparationGuidePage() {
   const isId = lang === 'id';
 
   const [selectedId, setSelectedId] = useState<'prep-01' | 'prep-02'>('prep-01');
-  const [completedGuides, setCompletedGuides] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('rh_prep_guides_completed');
-      if (saved) setCompletedGuides(JSON.parse(saved));
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const toggleComplete = (id: string) => {
-    const nextState = !completedGuides[id];
-    const next = { ...completedGuides, [id]: nextState };
-    setCompletedGuides(next);
-    try {
-      localStorage.setItem('rh_prep_guides_completed', JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    toast.success(
-      nextState
-        ? isId
-          ? 'Panduan Persiapan ditandai selesai. Try Out terkait telah terbuka!'
-          : 'Preparation Guide marked as completed. Related Try Out is unlocked!'
-        : isId
-        ? 'Status selesai dibatalkan.'
-        : 'Completion status cleared.'
-    );
+  const {state:learning,loading:learningLoading,error:learningError,refresh}=useLearningState();
+  const [saving,setSaving]=useState(false);
+  const completedGuides=Object.fromEntries(learning.completed.filter(id=>id.startsWith('prep-')).map(id=>[id,true]));
+  const toggleComplete=async(id:string)=>{
+    if(saving||learningLoading||learningError)return;
+    setSaving(true);
+    try{await setLearningComplete(id,!completedGuides[id]);await refresh();toast.success(isId?'Status panduan tersimpan.':'Guide status saved.');}
+    catch{toast.error(isId?'Status belum tersimpan. Coba lagi.':'Could not save status. Try again.');}
+    finally{setSaving(false);}
   };
-
   const activeGuide = PREP_GUIDES.find((g) => g.id === selectedId) || PREP_GUIDES[0];
   const isCompleted = !!completedGuides[activeGuide.id];
 
@@ -170,6 +150,7 @@ export default function PreparationGuidePage() {
     <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] flex flex-col">
       <Navbar />
 
+      {learningError&&<p role="alert" className="text-amber-800 text-sm px-6 py-3">{isId?'Status akun belum dapat dimuat.':'Account status unavailable.'} <button onClick={refresh} className="underline">Retry</button></p>}
       <PageHeader
         eyebrow={isId ? 'Fitur Premium • Persiapan Try Out' : 'Premium Feature • Try Out Prep'}
         title={isId ? 'Panduan Persiapan (Preparation Guide)' : 'Preparation Guide'}
@@ -236,7 +217,7 @@ export default function PreparationGuidePage() {
             </div>
 
             <button
-              onClick={() => toggleComplete(activeGuide.id)}
+              onClick={() => toggleComplete(activeGuide.id)} disabled={saving||learningLoading||learningError}
               className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer ${
                 isCompleted
                   ? 'bg-emerald-700 text-white hover:bg-emerald-800'

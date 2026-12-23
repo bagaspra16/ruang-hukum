@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useCallback } from 'react';
 import {
   BookOpen,
@@ -30,6 +31,7 @@ export default function QuizPage() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
   const [showResult, setShowResult] = useState(false);
+  const [started,setStarted]=useState(false);
 
   const modules = moduleContent[lang];
   const questions = quizContent[lang][activeSlug] || [];
@@ -62,12 +64,14 @@ export default function QuizPage() {
   };
 
   const handleReset = () => {
+    setStarted(false);
     setCurrentQuestion(0);
     setSelectedAnswers({});
     setShowResult(false);
   };
 
   const handleChangeModule = (slug: string) => {
+    setStarted(false);
     setActiveSlug(slug);
     setCurrentQuestion(0);
     setSelectedAnswers({});
@@ -175,7 +179,7 @@ export default function QuizPage() {
                   <div className="flex items-center gap-5 mt-3">
                     <div className="flex items-center gap-1.5 text-white/75 text-xs">
                       <BookOpen size={13} className="text-[#c9a648]" />
-                      <span>{t.quiz.quizOf} {currentQuestion + 1} {t.quiz.of} {questions.length}</span>
+                      <span>{started ? `${t.quiz.quizOf} ${currentQuestion + 1} ${t.quiz.of} ${questions.length}` : `${questions.length} ${t.quiz.quizzes}`}</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-white/75 text-xs">
                       <Target size={13} className="text-[#c9a648]" />
@@ -186,7 +190,20 @@ export default function QuizPage() {
               </div>
             </div>
 
-            {showResult ? (
+            {!started ? (
+              <section className="bg-white border border-[#dfd5c6] p-6 sm:p-10 rounded-[2px]">
+                <p className="text-xs font-semibold tracking-widest uppercase text-[#7a1c1c] mb-3">{lang==='id'?'Sebelum mulai':'Before you begin'}</p>
+                <h2 className="font-serif text-2xl sm:text-3xl text-[#240505] mb-3">{modules.find(m=>m.slug===activeSlug)?.title}</h2>
+                <p className="text-sm text-gray-600 mb-5">{lang==='id'?'Pilih kategori, baca petunjuk, dan mulai saat siap. Kuis latihan menggunakan bank soal yang tersedia; tingkat kesulitan per bab belum tersedia.':'Choose a category, read the instructions, and start when ready. This practice quiz uses the available question bank; chapter-level difficulty is not yet available.'}</p>
+                <div className="grid sm:grid-cols-3 gap-3 mb-6 text-sm">
+                  <div className="p-4 bg-[#faf7f2] border border-[#dfd5c6]"><b>{questions.length}</b><p>{lang==='id'?'Soal tersedia':'Available questions'}</p></div>
+                  <div className="p-4 bg-[#faf7f2] border border-[#dfd5c6]"><b>75%</b><p>{lang==='id'?'Nilai lulus':'Passing score'}</p></div>
+                  <div className="p-4 bg-[#faf7f2] border border-[#dfd5c6]"><b>{lang==='id'?'Pilihan ganda':'Multiple choice'}</b><p>{lang==='id'?'Satu jawaban benar':'One correct answer'}</p></div>
+                </div>
+                <div className="mb-5 flex flex-wrap gap-2">{Array.from({length:modules.find(m=>m.slug===activeSlug)?.total_chapters||0},(_,i)=>{const prefix=({'legal-science':'ls','introduction-to-law':'itl','criminal-law':'cl','legal-clinic':'lc','legal-reasoning':'lr','career-preparation':'cp'} as Record<string,string>)[activeSlug];return <Link key={i} href={`/quiz/chapter/${prefix}-${i+1}`} className="border border-[#dfd5c6] px-3 py-2 text-xs text-[#7a1c1c]">{lang==='id'?'Kuis Bab':'Chapter Quiz'} {i+1}</Link>})}</div>
+                <button type="button" onClick={()=>setStarted(true)} disabled={!questions.length} className="inline-flex items-center gap-2 bg-[#2d0606] text-white px-6 py-3 text-xs uppercase tracking-widest font-semibold disabled:opacity-50">{lang==='id'?'Mulai Kuis':'Start Quiz'}<ArrowRight size={16}/></button>
+              </section>
+            ) : showResult ? (
               /* Results Screen */
               <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-8 sm:p-10 text-center">
                 <div className="w-24 h-24 mx-auto mb-6 relative">

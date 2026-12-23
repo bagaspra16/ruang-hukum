@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { safeNext } from '@/lib/auth-next'
 
 // ─── LOGIN ─────────────────────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ export async function login(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  redirect('/dashboard')
+  redirect(safeNext(formData.get('next')))
 }
 
 // ─── REGISTER ──────────────────────────────────────────────────────────────
@@ -46,7 +47,8 @@ export async function register(formData: FormData) {
     siteUrl = `${proto}://${host}`
   }
 
-  const emailRedirectTo = `${siteUrl}/auth/callback?next=/dashboard`
+  const next = safeNext(formData.get('next'))
+  const emailRedirectTo = `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}`
 
   const { error } = await supabase.auth.signUp({
     email,
@@ -75,7 +77,7 @@ export async function register(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  redirect('/dashboard')
+  redirect(next)
 }
 
 // ─── LOGOUT ────────────────────────────────────────────────────────────────

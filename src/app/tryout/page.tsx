@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { toast } from 'sonner';
+import {useLearningState} from '@/lib/learning-state';
 import { useLanguage } from '@/lib/LanguageContext';
 import {
   Clock,
@@ -182,14 +183,14 @@ export default function TryOutPage() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D'>>({});
   const [secondsLeft, setSecondsLeft] = useState(1800);
-  const [prepCompleted, setPrepCompleted] = useState<Record<string, boolean>>({});
+  const {state:learning,error:learningError}=useLearningState();
+  const prepCompleted=Object.fromEntries(learning.completed.filter(id=>id.startsWith('prep-')).map(id=>[id,true]));
+  const completedChapters=learning.completed;
   const [history, setHistory] = useState<TryOutAttempt[]>([]);
   const [lastResult, setLastResult] = useState<TryOutAttempt | null>(null);
 
   useEffect(() => {
     try {
-      const savedPrep = localStorage.getItem('rh_prep_guides_completed');
-      if (savedPrep) setPrepCompleted(JSON.parse(savedPrep));
       const savedHistory = localStorage.getItem('rh_tryout_history');
       if (savedHistory) setHistory(JSON.parse(savedHistory));
     } catch {
@@ -199,6 +200,9 @@ export default function TryOutPage() {
 
   const activeConfig = TRYOUT_CONFIGS.find((c) => c.id === selectedId) || TRYOUT_CONFIGS[0];
   const isPrepDone = !!prepCompleted[activeConfig.prepGuideId];
+  const previewChapterIds = selectedId==='tryout-01' ? ['ls-1','ls-2','ls-3'] : ['ls-4','ls-5','ls-6'];
+  const completedCount = previewChapterIds.filter(id=>completedChapters.includes(id)).length;
+  const attemptedCount=previewChapterIds.filter(id=>learning.attempts.some(a=>a.assessment_id.startsWith(id+':'))).length;
 
   useEffect(() => {
     if (stage !== 'active') return;
@@ -212,6 +216,7 @@ export default function TryOutPage() {
   }, [stage, secondsLeft]);
 
   const startTryOut = () => {
+    if(!isPrepDone) return;
     setAnswers({});
     setCurrentIdx(0);
     setSecondsLeft(activeConfig.durationMinutes * 60);
@@ -268,7 +273,7 @@ export default function TryOutPage() {
       <Navbar />
 
       <PageHeader
-        eyebrow={isId ? 'Evaluasi Premium' : 'Premium Assessment'}
+        eyebrow={isId ? 'Pratinjau Evaluasi' : 'Assessment Preview'}
         title={isId ? 'Sistem Try Out' : 'Try Out System'}
         subtitle={
           isId
@@ -318,12 +323,12 @@ export default function TryOutPage() {
                     {unlocked ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0">
                         <CheckCircle2 size={13} />
-                        {isId ? 'Terbuka' : 'Unlocked'}
+                        {isId ? 'Latihan siap' : 'Practice ready'}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#f5efe6] border border-[#dfd5c6] text-gray-600 text-xs font-semibold shrink-0">
                         <Lock size={13} />
-                        {isId ? 'Terkunci' : 'Locked'}
+                        {isId ? 'Panduan belum selesai' : 'Guide incomplete'}
                       </span>
                     )}
                   </button>
@@ -384,18 +389,18 @@ export default function TryOutPage() {
                 <h3 className="text-xs uppercase tracking-[0.16em] font-semibold text-[#240505]">
                   {isId ? 'Syarat Membuka Try Out' : 'Unlock Requirements'}
                 </h3>
+                <p className="text-xs text-gray-600">{isId?'Try Out resmi membutuhkan Premium aktif, penyelesaian materi, percobaan kuis tiap bab (tidak wajib lulus), dan panduan persiapan. Cek kelayakan resmi melalui tombol di bawah; latihan demo terpisah.':'Official Try Outs require active Premium, completed chapters, attempts at each chapter quiz (passing not required), and the guide. Check official eligibility below; the practice demo is separate.'}</p>
                 <ul className="space-y-2 text-sm">
-                  <li className="flex items-center gap-2 text-emerald-700">
-                    <CheckCircle2 size={15} />
+                  <li className="flex items-center gap-2 text-amber-700"><Lock size={15}/>{isId?'Premium aktif':'Active Premium'}: {learningError?'—':learning.premium?'✓':'✗'}</li>
+                  <li className="flex items-center gap-2 text-gray-700">
+                    {completedCount===3?<CheckCircle2 size={15} className="text-emerald-700"/>:<AlertCircle size={15} className="text-amber-700"/>}
                     <span>
-                      {isId
-                        ? `Menyelesaikan materi pada ${activeConfig.chaptersId}`
-                        : `Complete learning materials in ${activeConfig.chaptersEn}`}
+                      {isId ? `Materi PIH ${activeConfig.chaptersId}: ${completedCount}/3 selesai di akun` : `PIH materials ${activeConfig.chaptersEn}: ${completedCount}/3 completed in account`}
                     </span>
                   </li>
-                  <li className="flex items-center gap-2 text-emerald-700">
-                    <CheckCircle2 size={15} />
-                    <span>{isId ? 'Mencoba seluruh Kuis Bab terkait' : 'Attempt all related Chapter Quizzes'}</span>
+                  <li className="flex items-center gap-2 text-amber-700">
+                    <AlertCircle size={15} />
+                    <span>{isId ? 'Percobaan kuis bab terkait' : 'Chapter quiz attempts'}: {attemptedCount}/3</span>
                   </li>
                   <li className={`flex items-center gap-2 ${isPrepDone ? 'text-emerald-700' : 'text-amber-700'}`}>
                     {isPrepDone ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
@@ -413,7 +418,8 @@ export default function TryOutPage() {
                 </ul>
               </div>
 
-              <div className="flex items-center justify-end">
+              <div className="flex flex-wrap gap-3 items-center justify-end">
+                <Link href={`/tryout/official/${selectedId}`} className="border border-[#7a1c1c] px-5 py-3 text-[#7a1c1c] text-xs uppercase font-semibold">{isId?'Cek akses Try Out resmi':'Check official access'}</Link>
                 <button
                   onClick={startTryOut}
                   disabled={!isPrepDone}
@@ -424,7 +430,7 @@ export default function TryOutPage() {
                   }`}
                 >
                   <Play size={14} />
-                  <span>{isId ? 'Mulai Try Out' : 'Start Try Out'}</span>
+                  <span>{isId ? 'Mulai Latihan Demo' : 'Start Practice Demo'}</span>
                 </button>
               </div>
             </div>
@@ -433,7 +439,7 @@ export default function TryOutPage() {
             {history.length > 0 && (
               <div className="bg-white rounded-[2px] border border-[#dfd5c6] p-6 sm:p-8 space-y-4">
                 <h3 className="text-lg font-serif font-semibold text-[#240505]">
-                  {isId ? 'Riwayat Try Out' : 'Try Out History'}
+                  {isId ? 'Riwayat Latihan Demo (perangkat ini)' : 'Practice Demo History (this device)'}
                 </h3>
                 <div className="divide-y divide-[#dfd5c6]">
                   {history.slice(0, 5).map((h, i) => (
