@@ -1,4 +1,5 @@
 'use client';
+import RouteLoading from '@/components/RouteLoading';
 
 import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -254,7 +255,7 @@ function ModuleContent({chapterLists,signedIn}: {chapterLists:Record<Lang,Chapte
 
 export default function ModuleClient({chapterLists,signedIn}: {chapterLists:Record<Lang,Chapter[]>;signedIn:boolean}) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#faf7f2]" />}>
+    <Suspense fallback={<RouteLoading material/>}>
       <ModuleContent chapterLists={chapterLists} signedIn={signedIn} />
     </Suspense>
   );

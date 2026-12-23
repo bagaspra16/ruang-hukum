@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import StartAssessmentDialog from '@/components/StartAssessmentDialog';
 import {createClient} from '@/lib/supabase/client';
 import {useLanguage} from '@/lib/LanguageContext';
 
@@ -12,6 +13,7 @@ type Result={score:number;passed:boolean;correct?:number;total?:number};
 export default function AssessmentPanel({id,official=false}:{id:string;official?:boolean}){
  const {lang}=useLanguage();const isId=lang==='id';
  const [difficulty,setDifficulty]=useState('easy');
+ const [confirmStart,setConfirmStart]=useState(false);
  const scope=official?id:id+':'+difficulty;
  const [status,setStatus]=useState<Status|null>(null);
  const [attempt,setAttempt]=useState<Attempt|null>(null);
@@ -42,7 +44,7 @@ export default function AssessmentPanel({id,official=false}:{id:string;official?
   setLoading(false);
  };
  const remaining=attempt?.expires_at?Math.max(0,Math.ceil((Date.parse(attempt.expires_at)-now)/1000)):null;
- return <div className="min-h-screen bg-[#faf7f2]"><Navbar/><main className="mx-auto max-w-4xl px-5 py-10 space-y-5">
+ return <div className="min-h-screen bg-[#faf7f2]"><Navbar/>{status&&<StartAssessmentDialog open={confirmStart} lang={lang} title={scope} questionCount={status.required||0} passingGrade={status.passing_grade} duration={status.duration} onCancel={()=>setConfirmStart(false)} onConfirm={()=>{setConfirmStart(false);void start();}}/>}<main className="mx-auto max-w-4xl px-5 py-10 space-y-5">
  <Link href={official?'/tryout':'/quiz'} className="text-sm text-[#7a1c1c] underline">{isId?'Kembali':'Back'}</Link>
  <section className="border border-[#dfd5c6] bg-white p-6 sm:p-10 space-y-5">
  <p className="text-xs font-semibold tracking-widest text-[#7a1c1c] uppercase">{official?'Try Out':isId?'Kuis Bab':'Chapter Quiz'}</p>
@@ -61,7 +63,7 @@ export default function AssessmentPanel({id,official=false}:{id:string;official?
  {status.duration&&<p>{isId?'Durasi':'Duration'}: {status.duration} min</p>}
  {official&&<ul className="space-y-1 text-sm"><li>Premium: {status.premium?'✓':'—'}</li><li>{isId?'Materi':'Materials'}: {status.completed}/3</li><li>{isId?'Percobaan kuis bab':'Chapter quiz attempts'}: {status.attempted}/3</li><li>{isId?'Panduan persiapan':'Preparation guide'}: {status.guide?'✓':'—'}</li></ul>}
  {!status.available&&<p className="text-sm text-amber-800">{isId?'Belum tersedia: bank soal/kriteria rilis atau persyaratan akun belum terpenuhi.':'Unavailable: approved question bank, release configuration or account prerequisites are incomplete.'}</p>}
- <button onClick={start} disabled={!status.available} className="bg-[#2d0606] px-6 py-3 text-white disabled:opacity-40">{isId?'Mulai':'Start'}</button></>}
+ <button onClick={()=>setConfirmStart(true)} disabled={!status.available} className="bg-[#2d0606] px-6 py-3 text-white disabled:opacity-40">{isId?'Mulai':'Start'}</button></>}
  </div>}
  </section></main></div>;
 }

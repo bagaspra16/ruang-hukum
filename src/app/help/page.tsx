@@ -487,14 +487,15 @@ export default function HelpCenterPage() {
               </div>
 
               {/* Search Bar */}
-              <div className="relative">
-                <Search size={16} className="absolute left-3.5 top-3 text-gray-400" />
+              <div className="rh-search-field">
+                <Search size={16} className="shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                 <input
-                  type="text"
+                  type="search"
+                  aria-label={text.searchPlaceholder}
                   placeholder={text.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-[2px] bg-gray-50 border border-gray-200 text-xs focus:bg-white focus:outline-hidden focus:border-[#7a1c1c] placeholder:text-gray-400"
+                  className="rh-search-input"
                 />
               </div>
 

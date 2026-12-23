@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import StartAssessmentDialog from '@/components/StartAssessmentDialog';
 import Navbar from '@/components/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { toast } from 'sonner';
@@ -178,6 +179,7 @@ export default function TryOutPage() {
   const { lang } = useLanguage();
   const isId = lang === 'id';
 
+  const [confirmStart,setConfirmStart]=useState(false);
   const [selectedId, setSelectedId] = useState<'tryout-01' | 'tryout-02'>('tryout-01');
   const [stage, setStage] = useState<'intro' | 'active' | 'result'>('intro');
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -271,6 +273,7 @@ export default function TryOutPage() {
   return (
     <div className="min-h-screen bg-[#faf7f2] text-[#1c1917] flex flex-col">
       <Navbar />
+      <StartAssessmentDialog open={confirmStart} lang={lang} title={isId?activeConfig.titleId:activeConfig.titleEn} questionCount={activeConfig.questions.length} passingGrade={activeConfig.passingGrade} duration={activeConfig.durationMinutes} onCancel={()=>setConfirmStart(false)} onConfirm={()=>{setConfirmStart(false);startTryOut();}}/>
 
       <PageHeader
         eyebrow={isId ? 'Pratinjau Evaluasi' : 'Assessment Preview'}
@@ -421,7 +424,7 @@ export default function TryOutPage() {
               <div className="flex flex-wrap gap-3 items-center justify-end">
                 <Link href={`/tryout/official/${selectedId}`} className="border border-[#7a1c1c] px-5 py-3 text-[#7a1c1c] text-xs uppercase font-semibold">{isId?'Cek akses Try Out resmi':'Check official access'}</Link>
                 <button
-                  onClick={startTryOut}
+                  onClick={()=>setConfirmStart(true)}
                   disabled={!isPrepDone}
                   className={`inline-flex items-center gap-2 px-6 py-3 rounded-[2px] text-xs uppercase tracking-wider font-semibold transition-colors ${
                     isPrepDone

@@ -183,9 +183,9 @@
     height: var(--rh-thumb-size, 45px);
     margin-inline: 0;
     margin-left: 5px;
-    border: 1px solid rgb(255 255 255 / 32%);
+    border: 0;
     border-radius: 999px;
-    background: rgb(48 28 25 / 27%);
+    background: rgb(100 100 100 / 28%);
   }
   .rh-overlay-scrollbar::-moz-range-track {
     background: transparent;
@@ -193,14 +193,14 @@
   .rh-overlay-scrollbar::-moz-range-thumb {
     width: 5px;
     height: var(--rh-thumb-size, 45px);
-    border: 1px solid rgb(255 255 255 / 32%);
+    border: 0;
     border-radius: 999px;
-    background: rgb(48 28 25 / 27%);
+    background: rgb(100 100 100 / 28%);
   }
   .rh-overlay-scrollbar:is(:hover, :focus-visible, :active)::-webkit-slider-thumb {
-    background: rgb(48 28 25 / 55%);
+    background: rgb(100 100 100 / 48%);
   }
   .rh-overlay-scrollbar:is(:hover, :focus-visible, :active)::-moz-range-thumb {
-    background: rgb(48 28 25 / 55%);
+    background: rgb(100 100 100 / 48%);
   }
 }

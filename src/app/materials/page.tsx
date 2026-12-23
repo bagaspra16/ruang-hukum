@@ -59,14 +59,14 @@ export default function MaterialsPage() {
               <label htmlFor="module-search" className="block mb-1.5 text-xs font-semibold text-ink">
                 {searchLabel}
               </label>
-              <div className="flex items-center gap-2.5 bg-white border border-[var(--border-hairline)] px-3 focus-within:border-burgundy">
+              <div className="rh-search-field">
                 <Search size={16} className="shrink-0 text-burgundy" aria-hidden="true" />
                 <input
                   type="search"
                   id="module-search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  className="min-w-0 flex-1 py-3 text-sm focus-visible:outline-none"
+                  className="rh-search-input"
                   placeholder={lang === 'id' ? 'Misalnya: hukum pidana' : 'For example: criminal law'}
                 />
               </div>

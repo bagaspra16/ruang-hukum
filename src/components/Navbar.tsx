@@ -45,6 +45,7 @@ export default function Navbar() {
   };
 
   const openCommandSearch = () => {
+    setMobileOpen(false);
     setNotifOpen(false);
     setLangOpen(false);
     setProfileOpen(false);
@@ -80,19 +81,19 @@ export default function Navbar() {
   const currentLang = languages.find((l) => l.code === lang) || languages[1];
 
   return (
-    <header className="bg-[var(--oxblood-deep)] border-b border-white/10 sticky top-0 z-50">
-      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
-        <div className="flex items-center justify-between h-16">
+    <header className="rh-stable-nav bg-[var(--oxblood-deep)] border-b border-white/10">
+      <div className="w-full px-4 sm:px-8 lg:px-10 xl:px-16 2xl:px-24">
+        <div className="flex items-center justify-between h-16 gap-2">
           {/* Logo */}
           <BrandLogo href={isAuthenticated ? '/dashboard' : '/'} size="md" />
 
           {/* Desktop Nav */}
-          <nav aria-label="Navigasi Aplikasi" className="hidden lg:flex items-center gap-2">
+          <nav aria-label="Navigasi Aplikasi" className="hidden xl:flex items-center gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3.5 py-2 rounded-[2px] text-[13px] font-medium tracking-wide transition-colors relative ${
+                className={`px-2.5 py-2 rounded-[2px] text-[13px] font-medium tracking-wide transition-colors relative ${
                   isActive(item.href) ? 'text-white' : 'text-white/75 hover:text-white'
                 }`}
               >
@@ -105,23 +106,23 @@ export default function Navbar() {
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Command Palette Trigger */}
             <button
               type="button"
               onClick={openCommandSearch}
               aria-label={lang === 'id' ? 'Pencarian Cepat' : 'Quick Search'}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-[2px] bg-white/5 hover:bg-white/15 border border-white/15 text-white/90 transition-colors cursor-pointer"
+              className="rh-search-trigger" aria-haspopup="dialog"
             >
-              <Search size={14} />
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-white/10 border border-white/15 rounded-[2px] text-[var(--antique-gold)]">
+              <Search size={17} strokeWidth={1.65} />
+              <kbd className="hidden sm:inline-block">
                 ⌘K
               </kbd>
             </button>
 
             {/* Notifications (authenticated users) */}
             {isAuthenticated && (
-              <div className="relative">
+              <div className="relative hidden xl:block">
                 <button
                   type="button"
                   onClick={() => {
@@ -176,7 +177,7 @@ export default function Navbar() {
             )}
 
             {/* Language Switcher */}
-            <div className="relative">
+            <div className="relative hidden xl:block">
               <button
                 type="button"
                 id="lang-switcher-btn"
@@ -227,7 +228,7 @@ export default function Navbar() {
 
             {/* Auth Actions vs Profile Menu */}
             {!loading && !isAuthenticated ? (
-              <div className="hidden lg:flex items-center gap-2 pl-1">
+              <div className="hidden xl:flex items-center gap-2 pl-1">
                 <Link
                   href="/login"
                   className="px-3.5 py-1.5 text-xs font-medium text-white/90 hover:text-white transition-colors"
@@ -242,7 +243,7 @@ export default function Navbar() {
                 </Link>
               </div>
             ) : (
-              <div className="relative">
+              <div className="relative hidden xl:block">
                 <button
                   type="button"
                   id="profile-menu-btn"
@@ -340,9 +341,9 @@ export default function Navbar() {
             {/* Mobile menu button */}
             <button
               type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden text-white p-2 rounded-[2px] hover:bg-white/10 transition-colors"
-              aria-label="Toggle navigation menu"
+              onClick={() => {setMobileOpen(!mobileOpen);setProfileOpen(false);setNotifOpen(false);setLangOpen(false);}}
+              className="xl:hidden text-white p-2 rounded-[2px] hover:bg-white/10 transition-colors"
+              aria-label={lang==='id'?'Buka menu navigasi':'Toggle navigation menu'} aria-expanded={mobileOpen} aria-controls="rh-mobile-nav"
             >
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -351,7 +352,7 @@ export default function Navbar() {
 
         {/* Mobile Navigation Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden pb-5 pt-3 border-t border-white/10 space-y-4">
+          <div id="rh-mobile-nav" className="rh-mobile-panel xl:hidden bg-[var(--oxblood-deep)] px-4 sm:px-8 pb-5 pt-3 border-t border-white/10 space-y-4">
             <nav className="flex flex-col gap-1">
               {navItems.map((item) => (
                 <Link
@@ -373,6 +374,7 @@ export default function Navbar() {
               ))}
             </nav>
 
+            <div className="flex items-center justify-between border-t border-white/10 pt-3 gap-2"><span className="text-xs text-white/70">{lang==='id'?'Bahasa':'Language'}</span><div className="flex gap-1">{languages.map(l=><button key={l.code} type="button" onClick={()=>{setLang(l.code);setMobileOpen(false);}} className={`px-3 py-1.5 rounded text-xs ${lang===l.code?'bg-white/15 text-white':'text-white/70'}`}>{l.short}</button>)}</div></div>
             {isAuthenticated ? (
               <div className="pt-2 border-t border-white/10 flex flex-wrap gap-2">
                 <Link
@@ -389,6 +391,9 @@ export default function Navbar() {
                 >
                   {t.nav.profile}
                 </Link>
+                <Link href="/settings" onClick={()=>setMobileOpen(false)} className="flex-1 py-2 px-3 text-center text-xs text-white bg-white/10">{t.nav.accountSettings}</Link>
+                <Link href="/certificates" onClick={()=>setMobileOpen(false)} className="flex-1 py-2 px-3 text-center text-xs text-white bg-white/10">{lang==='id'?'Sertifikat':'Certificates'}</Link>
+                <Link href="/subscription" onClick={()=>setMobileOpen(false)} className="flex-1 py-2 px-3 text-center text-xs text-white bg-white/10">{t.nav.subscription}</Link>
                 <button
                   type="button"
                   onClick={handleLogout}

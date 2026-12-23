@@ -50,7 +50,6 @@ export default function CommandSearch() {
     router.push(href);
   };
 
-  if (!open) return null;
 
   const learningItems = [
     {
@@ -99,44 +98,35 @@ export default function CommandSearch() {
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-[100] bg-[#140202]/70 backdrop-blur-[2px] flex items-start justify-center pt-[12vh] px-4"
-      onClick={() => setOpen(false)}
-    >
-      <div
-        className="w-full max-w-2xl bg-[#faf7f2] border border-[#dfd5c6] rounded-[2px] shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Command label="Navigasi Cepat Ruang Hukum" className="w-full">
-          <div className="flex items-center border-b border-[#dfd5c6] px-4 bg-white">
-            <Search size={16} className="text-[#7a1c1c] shrink-0" />
+    <Command.Dialog open={open} onOpenChange={setOpen} label={isId?'Pencarian Ruang Hukum':'Ruang Hukum search'}
+      overlayClassName="rh-command-overlay" contentClassName="rh-command-dialog" className="rh-command-root" loop vimBindings={false}>
+          <div className="rh-command-header">
+            <Search size={19} className="text-[var(--burgundy)] shrink-0" />
             <Command.Input
               autoFocus
               placeholder={
-                isId
-                  ? 'Cari materi hukum, kuis, Try Out, atau halaman...'
-                  : 'Search legal topics, quizzes, Try Out, or pages...'
+                isId ? 'Cari materi atau halaman…' : 'Search materials or pages…'
               }
-              className="w-full px-3 py-3.5 text-sm text-[#1c1917] placeholder:text-gray-400 bg-transparent focus:outline-none"
+              className="rh-command-input"
             />
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Tutup pencarian"
-              className="p-1.5 text-gray-400 hover:text-gray-700"
+              aria-label={isId?"Tutup pencarian":"Close search"}
+              className="rh-command-close"
             >
               <X size={16} />
             </button>
           </div>
 
-          <Command.List className="max-h-[360px] overflow-y-auto p-2 space-y-2">
-            <Command.Empty className="py-8 text-center text-xs text-gray-500">
+          <Command.List className="rh-command-list">
+            <Command.Empty className="rh-command-empty">
               {isId ? 'Tidak ada hasil yang cocok.' : 'No matching results found.'}
             </Command.Empty>
 
             <Command.Group
               heading={isId ? 'Kurikulum & Materi' : 'Curriculum & Materials'}
-              className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7a1c1c]"
+              className="rh-command-group"
             >
               {learningItems.map((item) => {
                 const Icon = item.icon;
@@ -145,9 +135,9 @@ export default function CommandSearch() {
                     key={item.href}
                     value={item.label}
                     onSelect={() => navigate(item.href)}
-                    className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-[2px] text-sm text-[#1c1917] cursor-pointer aria-selected:bg-[#240505] aria-selected:text-white transition-colors"
+                    className="rh-command-item"
                   >
-                    <Icon size={15} className="shrink-0 opacity-80" />
+                    <Icon size={16} strokeWidth={1.6} className="shrink-0 rh-command-icon" />
                     <span>{item.label}</span>
                   </Command.Item>
                 );
@@ -156,7 +146,7 @@ export default function CommandSearch() {
 
             <Command.Group
               heading={isId ? 'Halaman & Fitur' : 'Pages & Features'}
-              className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7a1c1c]"
+              className="rh-command-group"
             >
               {navigationItems.map((item) => {
                 const Icon = item.icon;
@@ -165,9 +155,9 @@ export default function CommandSearch() {
                     key={item.href}
                     value={item.label}
                     onSelect={() => navigate(item.href)}
-                    className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-[2px] text-sm text-[#1c1917] cursor-pointer aria-selected:bg-[#240505] aria-selected:text-white transition-colors"
+                    className="rh-command-item"
                   >
-                    <Icon size={15} className="shrink-0 opacity-80" />
+                    <Icon size={16} strokeWidth={1.6} className="shrink-0 rh-command-icon" />
                     <span>{item.label}</span>
                   </Command.Item>
                 );
@@ -175,14 +165,10 @@ export default function CommandSearch() {
             </Command.Group>
           </Command.List>
 
-          <div className="border-t border-[#dfd5c6] px-4 py-2 bg-[#f5efe6] flex items-center justify-between text-[11px] text-gray-500">
-            <span>{isId ? 'Gunakan ↑↓ untuk navigasi, Enter untuk buka' : 'Use ↑↓ to navigate, Enter to open'}</span>
-            <kbd className="px-1.5 py-0.5 bg-white border border-[#dfd5c6] rounded-[2px] text-[10px] font-semibold">
-              ESC
-            </kbd>
+          <div className="rh-command-footer">
+            <span>{isId?'↑↓ Navigasi · Enter untuk buka':'↑↓ Navigate · Enter to open'}</span>
+            <span>Esc</span>
           </div>
-        </Command>
-      </div>
-    </div>
+    </Command.Dialog>
   );
 }

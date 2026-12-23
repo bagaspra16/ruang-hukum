@@ -110,7 +110,7 @@ export default function HomePage() {
         Lewati ke konten utama
       </a>
       {/* Top Navigation */}
-      <header className="rh-site-header bg-[var(--oxblood-deep)] border-b border-white/10 sticky top-0 z-50">
+      <header className="rh-site-header rh-stable-nav bg-[var(--oxblood-deep)] border-b border-white/10">
         <div className="rh-site-container h-16 flex items-center justify-between gap-4">
           <BrandLogo href="/" size="md" />
 
@@ -136,10 +136,10 @@ export default function HomePage() {
               type="button"
               onClick={() => window.dispatchEvent(new Event('rh-open-command'))}
               aria-label="Pencarian Cepat"
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-[2px] bg-white/5 hover:bg-white/15 border border-white/15 text-white/85 text-xs transition-colors cursor-pointer"
+              className="rh-search-trigger" aria-haspopup="dialog"
             >
-              <Search size={14} />
-              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-white/10 border border-white/15 rounded-[2px] text-[var(--antique-gold)]">
+              <Search size={17} strokeWidth={1.65} />
+              <kbd>
                 ⌘K
               </kbd>
             </button>
@@ -157,7 +157,9 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile Search and Menu */}
+          <div className="flex items-center gap-1 lg:hidden">
+          <button type="button" onClick={() => {setMobileMenuOpen(false); window.dispatchEvent(new Event('rh-open-command'));}} aria-label="Pencarian Cepat" aria-haspopup="dialog" className="rh-search-trigger"><Search size={19} strokeWidth={1.65}/></button>
           <button
             ref={menuButton}
             type="button"
@@ -169,6 +171,7 @@ export default function HomePage() {
           >
             {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import StartAssessmentDialog from '@/components/StartAssessmentDialog';
 import { useState, useCallback } from 'react';
 import {
   BookOpen,
@@ -32,6 +33,7 @@ export default function QuizPage() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
   const [showResult, setShowResult] = useState(false);
   const [started,setStarted]=useState(false);
+  const [confirmStart,setConfirmStart]=useState(false);
 
   const modules = moduleContent[lang];
   const questions = quizContent[lang][activeSlug] || [];
@@ -85,6 +87,7 @@ export default function QuizPage() {
   return (
     <div className="min-h-screen bg-[#faf7f2] text-[#1c1917]">
       <Navbar />
+      <StartAssessmentDialog open={confirmStart} lang={lang} title={modules.find(m=>m.slug===activeSlug)?.title||activeSlug} questionCount={questions.length} passingGrade={75} onCancel={()=>setConfirmStart(false)} onConfirm={()=>{setConfirmStart(false);setStarted(true);}}/>
 
       <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 py-8">
         {/* Mobile Category Switcher (visible < lg) */}
@@ -201,7 +204,7 @@ export default function QuizPage() {
                   <div className="p-4 bg-[#faf7f2] border border-[#dfd5c6]"><b>{lang==='id'?'Pilihan ganda':'Multiple choice'}</b><p>{lang==='id'?'Satu jawaban benar':'One correct answer'}</p></div>
                 </div>
                 <div className="mb-5 flex flex-wrap gap-2">{Array.from({length:modules.find(m=>m.slug===activeSlug)?.total_chapters||0},(_,i)=>{const prefix=({'legal-science':'ls','introduction-to-law':'itl','criminal-law':'cl','legal-clinic':'lc','legal-reasoning':'lr','career-preparation':'cp'} as Record<string,string>)[activeSlug];return <Link key={i} href={`/quiz/chapter/${prefix}-${i+1}`} className="border border-[#dfd5c6] px-3 py-2 text-xs text-[#7a1c1c]">{lang==='id'?'Kuis Bab':'Chapter Quiz'} {i+1}</Link>})}</div>
-                <button type="button" onClick={()=>setStarted(true)} disabled={!questions.length} className="inline-flex items-center gap-2 bg-[#2d0606] text-white px-6 py-3 text-xs uppercase tracking-widest font-semibold disabled:opacity-50">{lang==='id'?'Mulai Kuis':'Start Quiz'}<ArrowRight size={16}/></button>
+                <button type="button" onClick={()=>setConfirmStart(true)} disabled={!questions.length} className="inline-flex items-center gap-2 bg-[#2d0606] text-white px-6 py-3 text-xs uppercase tracking-widest font-semibold disabled:opacity-50">{lang==='id'?'Mulai Kuis':'Start Quiz'}<ArrowRight size={16}/></button>
               </section>
             ) : showResult ? (
               /* Results Screen */

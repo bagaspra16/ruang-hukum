@@ -41,11 +41,12 @@
 .lex-new:disabled { opacity: .6; cursor: wait; }
 .lex-search {
   display: flex; align-items: center; gap: .5rem; color: var(--ink-muted);
-  padding-inline: .65rem; border: 1px solid var(--lex-line); border-radius: .65rem;
-  background: var(--lex-paper);
+  padding-inline: .65rem; border: 0; border-bottom: 1px solid transparent; border-radius: .4rem;
+  background: rgb(255 255 255 / 48%);
 }
-.lex-search:focus-within { border-color: var(--burgundy); }
-.lex-search input { min-width: 0; width: 100%; padding-block: .58rem; font-size: .82rem; outline: none; }
+.lex-search:focus-within { border-bottom-color: var(--antique-gold); background: white; }
+.lex-search input { min-width: 0; width: 100%; padding-block: .58rem; font-size: .82rem; background: transparent; }
+.lex-search input:focus, .lex-search input:focus-visible { outline: none; box-shadow: none; }
 .lex-thread { display: flex; align-items: center; border-radius: .55rem; color: var(--ink-muted); }
 .lex-thread:hover, .lex-thread:focus-within, .lex-thread[data-current="true"] { background: #e8ded4; color: var(--oxblood); }
 .lex-thread-title { display: flex; align-items: center; gap: .5rem; text-align: left; cursor: pointer; padding: .52rem .5rem; min-width: 0; flex: 1; font-size: .81rem; }
